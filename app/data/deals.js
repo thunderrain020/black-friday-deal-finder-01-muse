@@ -614,7 +614,7 @@ export const deals = [
     "sourceUrl": "https://www.2ndshift.gg/black-friday-gaming-deals/",
     "checkedAt": "2026-11-27T07:50:00Z",
     "verdict": "Routine Sale",
-    "evidence": "Sony's standard $30-off Black Friday cut, same as prior years; only 16% off and no record-low claim in any roundup checked.",
+    "evidence": "Sony's standard $30-off Black Friday cut, same as prior years; only 15% off and no record-low claim in any roundup checked.",
     "promo": null
   },
   {
