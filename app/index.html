@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PriceCheck Ledger — Real Black Friday Deals, Checked Nov 27, 2026</title>
+<meta name="description" content="A Black Friday deal finder of real deals checked by hand on Nov 27, 2026, each with its store, sale price, usual price, check time and an honest is-it-really-a-deal verdict.">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="wordmark" href="#/">
+      <span class="wordmark-mark" aria-hidden="true">✓</span>
+      <span class="wordmark-text">PriceCheck <b>Ledger</b></span>
+      <span class="wordmark-tag">Black Friday · checked by hand</span>
+    </a>
+    <nav class="masthead-nav" aria-label="Sections">
+      <a href="#/" data-nav="deals">All deals</a>
+      <a href="#/compare" data-nav="compare">Compare</a>
+      <a href="#/audit" data-nav="audit">Audit log</a>
+      <a href="#/shortlist" data-nav="shortlist">Shortlist <span id="shortlist-count" class="pill-count">0</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="app">
+  <section class="command" aria-label="Find deals">
+    <div class="command-top">
+      <h1>Every deal checked. Every price honest.</h1>
+      <p class="command-sub"><span id="deal-count">—</span> verified Black Friday &amp; Cyber Monday deals · all prices read from the store or a named deals source on <strong>Nov 27, 2026</strong> · no invented prices, ever.</p>
+    </div>
+    <div class="search-row">
+      <label class="search-box">
+        <span class="visually-hidden">Search deals</span>
+        <input id="search" type="search" placeholder="Search product, brand, or store…" autocomplete="off">
+      </label>
+      <button id="export-csv" class="btn btn-ghost" type="button">Export shortlist CSV</button>
+    </div>
+    <div class="filters" role="group" aria-label="Filters">
+      <label>Category
+        <select id="filter-category">
+          <option value="">All categories</option>
+          <option>Laptops &amp; PC</option>
+          <option>Audio &amp; TV</option>
+          <option>Smart Home</option>
+          <option>Gaming</option>
+          <option>Kitchen &amp; Home</option>
+        </select>
+      </label>
+      <label>Store
+        <select id="filter-store">
+          <option value="">All stores</option>
+        </select>
+      </label>
+      <label>Discount
+        <select id="filter-discount">
+          <option value="0">Any discount</option>
+          <option value="20">20%+ off</option>
+          <option value="35">35%+ off</option>
+          <option value="50">50%+ off</option>
+        </select>
+      </label>
+      <label>Verdict
+        <select id="filter-verdict">
+          <option value="">All verdicts</option>
+          <option value="lows">True lows only</option>
+          <option value="hide-weak">Hide routine / inflated</option>
+        </select>
+      </label>
+      <label>Sort
+        <select id="sort">
+          <option value="score">Best deal score</option>
+          <option value="saved">Biggest $ saved</option>
+          <option value="pct">Biggest % off</option>
+          <option value="price">Lowest price</option>
+          <option value="recent">Recently checked</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <section id="spotlight" class="spotlight" aria-label="Cross-store price check"></section>
+
+  <section aria-label="Deals">
+    <div class="results-line"><span id="results-count"></span><span id="active-filters"></span></div>
+    <div id="grid" class="grid"></div>
+    <p id="empty" class="empty" hidden>No deal matches those filters. Clear the search or widen a filter.</p>
+  </section>
+
+  <section id="drawer" class="drawer" hidden></section>
+  <section id="subview" class="subview" hidden></section>
+</main>
+
+<footer class="colophon">
+  <p><strong>How we check.</strong> Every price on this page was read on Nov 27, 2026 from the store's own page or from a named deals source that names the store — the source is printed on each card and in the <a href="#/audit">audit log</a>. Discounts are exact: <code>% off = round((1 − sale ÷ usual) × 100)</code>. A <b>Routine Sale</b> or <b>Inflated</b> flag means we found the same price before, or the “was” price is not real — we list those too, so you can see what is not a deal.</p>
+  <p>PriceCheck Ledger is an independent, original site. Store names belong to their owners; links go to the stores. Prices change — check the store before you buy.</p>
+</footer>
+</body>
+</html>
