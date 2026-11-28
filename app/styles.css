@@ -1,5 +1,6 @@
-/* PriceCheck Ledger V7 — forensic price-desk broadsheet: dark ink masthead,
-   double-ruled telemetry strip, newsprint canvas, stamp verdicts. No external loads. */
+/* PriceCheck Ledger V8 — forensic price-desk broadsheet: dark ink masthead,
+   double-ruled telemetry strip, newsprint canvas, stamp verdicts, shopper-first
+   6-tier cards with bold telemetry. No external loads. */
 [hidden]{display:none!important}
 :root{--paper:#FAF8F4;--newsprint:#F4EFE6;--news:#F5F1E8;--paperline:#DFD8CA;--cardline:#DDD6C7;--ink:#1C1917;--ink-dark:#141311;--ivory:#F5F1E8;--muted:#78716C;--line:#E7E0D6;--card:#FFFDF9;--low:#047857;--strong:#0369A1;--routine:#78716C;--inflated:#B91C1C;--accent:#B45309}
 *{box-sizing:border-box}
@@ -35,7 +36,9 @@ main{max-width:1280px;margin:0 auto;padding:0 16px 24px}
 .ledger-strip{display:flex;flex-wrap:wrap;align-items:baseline;padding:5px 16px 5px;margin:0 -16px;background:var(--news);border-top:3px double var(--ink);border-bottom:1px solid var(--paperline);font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .ledger-item{padding:0 14px;border-left:1px solid var(--paperline);white-space:nowrap}
 .ledger-item:first-child{padding-left:0;border-left:0}
-.ledger-item b{font-size:13px;color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+/* V8: headline scale numbers are bold high-contrast ink at a glance —
+   no reader can misread 1,905 deals / 50 stores. */
+.ledger-item b{font-size:14px;font-weight:800;color:var(--ink-dark);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
 .ledger-ok{color:var(--low);font-weight:800}
 .ledger-ok b{color:var(--low)}
 
@@ -83,6 +86,11 @@ main{max-width:1280px;margin:0 auto;padding:0 16px 24px}
 .hist-verified{color:var(--muted);font-weight:400}
 .cond-line{margin:0}
 .cond-badge{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border:1px solid #B45309;border-radius:3px;background:#FFFBEB;color:#92400E;letter-spacing:.02em}
+/* V8: the padded-anchor warning sits on the card itself, next to the verdict. */
+.skip-tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.05em;padding:2px 6px;border:1px solid #B91C1C;border-radius:3px;background:#FEE2E2;color:#B91C1C;white-space:nowrap}
+/* V8: audit summary bar above a filtered list, shown only when the current
+   view actually caught traps — both counts computed from the live data. */
+.trap-summary{margin:0 0 8px;padding:6px 10px;border:1px solid #FECACA;border-radius:6px;background:#FEF2F2;color:#991B1B;font-size:12.5px;font-weight:700}
 .sale-pill{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:12px;background:#D1FAE5;color:var(--low);margin-left:8px;vertical-align:1px}
 
 /* ---- results bar + chips ---- */
@@ -108,7 +116,7 @@ main{max-width:1280px;margin:0 auto;padding:0 16px 24px}
 .grid.list{grid-template-columns:1fr}
 .card{background:var(--card);border:1px solid var(--cardline);border-radius:6px;padding:5px 10px 6px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .card.inflated{border-color:#FECACA;background:#FFFBF9}
-.card-top{display:flex;align-items:center;gap:6px;min-width:0}
+.card-top{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
 /* Editorial stamp verdicts: crisp 1px border + tinted fill + tracked caps. */
 .verdict{font-size:10.5px;font-weight:800;letter-spacing:.07em;padding:2px 7px;border:1px solid;border-radius:3px;white-space:nowrap}
 .verdict-low{background:#D1FAE5;color:var(--low);border-color:#047857}
@@ -131,7 +139,7 @@ main{max-width:1280px;margin:0 auto;padding:0 16px 24px}
 .math-proof{margin:0;font-size:11.5px;color:#57534E;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
 .skip-callout{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--inflated)}
 .ev-row{display:flex;gap:8px;align-items:flex-start}
-.evidence{margin:0;flex:1;font-size:11.5px;line-height:1.35;color:#57534E;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:30px}
+.evidence{margin:0;flex:1;font-size:11.5px;line-height:1.35;color:#57534E;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .spark{flex:none;margin-top:1px}
 .spark path{stroke:var(--strong)}
 .spark circle{fill:var(--strong)}
@@ -158,7 +166,7 @@ main{max-width:1280px;margin:0 auto;padding:0 16px 24px}
 .row{background:var(--card);border:1px solid var(--cardline);border-radius:6px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) 210px auto;gap:14px;align-items:center}
 .row.inflated{border-color:#FECACA;background:#FFFBF9}
 .row-main{min-width:0;display:flex;flex-direction:column;gap:4px}
-.row-top{display:flex;align-items:center;gap:6px}
+.row-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .row .evidence{min-height:0;-webkit-line-clamp:1}
 .row-price{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
 .row-actions{display:flex;flex-direction:column;gap:6px;align-items:stretch}

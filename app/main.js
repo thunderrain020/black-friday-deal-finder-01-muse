@@ -1,4 +1,4 @@
-// PriceCheck Ledger V5 — deals grid, facet rail, ledger strip, shortlist, routing.
+// PriceCheck Ledger V8 — deals grid, facet rail, ledger strip, shortlist, routing.
 // First load: deals + filters + sorting + shortlist + spotlight. Compare, inspector
 // and audit/shortlist views load later, only when opened, through import(). The
 // expanded catalog (data/more.js) loads after first paint via import() below.
@@ -177,7 +177,7 @@ function renderSpotlight() {
       <td>${verdictPill(d.v)}</td>
     </tr>`).join('');
   spotlight.innerHTML = `
-    <div class="xs-strip-head"><h2>Store vs Store — cheapest checked price</h2><a class="xs-strip-more" href="#/compare">See all ${xsCount} matchups →</a></div>
+    <div class="xs-strip-head"><h2>Store vs Store — cheapest checked price</h2><a class="xs-strip-more" href="#/compare">See all ${xsCount} multi-store comparisons →</a></div>
     <table class="xs-strip-table"><thead><tr><th>Product</th><th>Cheapest store</th><th>Next store</th><th class="num">Gap / Save</th><th>Verdict</th></tr></thead><tbody>${body}</tbody></table>`;
 }
 
@@ -196,7 +196,26 @@ function renderGrid() {
   grid.innerHTML = page.map((d) =>
     state.view === 'list' ? rowHtml(d, watchlist.has(d.id)) : cardHtml(d, watchlist.has(d.id))).join('');
   emptyMsg.hidden = shown.length !== 0;
-  resultsCount.innerHTML = `<strong>${shown.length}</strong> of ${deals.length} deals`;
+  resultsCount.innerHTML = `<strong>${shown.length}</strong> of ${deals.length} verified deals`;
+  // V8 trap summary: shown only when the shopper is actually filtering
+  // (a search, facet, discount, bracket or mode is active) AND the current
+  // view caught Inflated List traps. The default overview's first 240 rows
+  // can contain a trap or two, but the bar belongs with the active-filter
+  // chips — showing it unfiltered would cost 32px of the fold for nothing.
+  // Both counts are computed live — the in-view count from the filtered
+  // set, the site-wide count from the whole catalog — so the bar can never
+  // disagree with the list beneath it.
+  const trapBar = $('#trap-summary');
+  const filtering = state.q || state.verdicts.size || state.cats.size || state.stores.size || state.minDisc || state.bracket || state.mode;
+  const caught = shown.filter((d) => d.v === 'Inflated List').length;
+  const trapsSiteWide = deals.filter((d) => d.v === 'Routine Sale' || d.v === 'Inflated List').length;
+  if (filtering && caught > 0) {
+    trapBar.hidden = false;
+    trapBar.textContent = `⚠ ${caught} Inflated List trap${caught === 1 ? '' : 's'} caught in this view · ${trapsSiteWide} traps flagged site-wide`;
+  } else {
+    trapBar.hidden = true;
+    trapBar.textContent = '';
+  }
   const more = $('#grid-more');
   if (shown.length > 240 && !state.showAll) {
     more.hidden = false;

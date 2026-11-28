@@ -74,6 +74,21 @@ public API / store feed on **Nov 28, 2026**.
   (color-specific price ×2, membership required), and 5 expiry notes (`Ends Nov 28`
   ×3, `Ends Nov 30` ×2, each verbatim from the deal's own evidence text). Nothing
   is invented: a deal with no recorded condition shows no tag at all.
+- **Shopper-first card hierarchy (V8).** Every card keeps all its verified data
+  but reads in six clean tiers: verdict stamp with any genuine condition pill
+  inline beside it (`Ends Nov 28`, `Color-specific price`, verified promo code)
+  and `Score · Store` on the right; title + one-line spec; hero price row
+  (highlighted sale price, crisp `$398.00` strikethrough, `−57%` pill,
+  `Save $228.01`); a one-line evidence quote beside the 90-day sparkline with
+  the `90d median · 90d low` line; the inline cross-store pill row; and a
+  footer with `Checked … · Source` above `View at Store →` / `Save` /
+  `Inspect`. Inflated List cards carry an unmistakable `SKIP — PADDED ANCHOR`
+  tag next to the verdict, and any filtered view that caught traps shows a
+  one-line audit bar above the list (e.g. `2 Inflated List traps caught in
+  this view · 577 traps flagged site-wide`), both counts computed live from
+  the data. The telemetry strip's headline numbers are bold high-contrast
+  `#141311` at 14px, and the spotlight link reads `See all 714 multi-store
+  comparisons →`.
 - **Price Traps view** (`#/traps`): all Routine Sale and Inflated List deals, worst
   fake discounts first.
 - **Deal Price-Truth Inspector** (`#/deal/<id>`): 90-day history chart drawn only from

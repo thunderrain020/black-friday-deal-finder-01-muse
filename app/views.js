@@ -1,4 +1,4 @@
-// Shared rendering helpers for PriceCheck Ledger V2: money, verdicts, deal scores,
+// Shared rendering helpers for PriceCheck Ledger V8: money, verdicts, deal scores,
 // cards, sparklines and cross-store chips. Every value that reaches the page is
 // escaped here. Deal fields (see app/data/deals.js): id, name, spec, store, cat,
 // sale, usual, pct, save, url, src, srcUrl, at, v, ev, xs?, h?, promo?, cond?, ends?
@@ -170,12 +170,32 @@ export function condBadges(d) {
   return badges ? `<p class="cond-line">${badges}</p>` : '';
 }
 
+// Same badges, but as bare inline spans for the card top row (V8): the
+// condition sits next to the verdict stamp instead of costing the card a
+// whole extra row at the bottom. The inspector still uses condBadges().
+export function condBadgesInline(d) {
+  return [...(d.promo ? [d.promo] : []), ...(d.cond ? [d.cond] : []), ...(d.ends ? [`Ends ${d.ends}`] : [])]
+    .map((b) => `<span class="cond-badge">${escape(b)}</span>`).join(' ');
+}
+
+// Inflated List callout: the padded anchor must be unmistakable on the card
+// itself, not only inside Inspect. Kept separate from the verdict stamp so
+// the stamp's own label stays the dataset verdict.
+export function skipTag(d) {
+  return d.v === 'Inflated List' ? '<span class="skip-tag">SKIP — PADDED ANCHOR</span>' : '';
+}
+
 export function cardHtml(d, saved) {
   const save = moneySaved(d);
   const spark = sparkline(d.h);
   const xs = crossStorePills(d);
+  // Six scannable tiers, every V7 datum kept: (1) verdict stamp + skip tag +
+  // condition pill inline + score · store, (2) title + 1-line spec,
+  // (3) hero price row, (4) 1-line evidence quote + sparkline, then the
+  // 90d median/low line, (5) true-cut line + cross-store pill row,
+  // (6) footer: checked · source, then View at Store / Save / Inspect.
   return `<article class="card ${VERDICT_CLASS[d.v] ?? 'routine'}" data-id="${escape(d.id)}">
-  <div class="card-top">${verdictPill(d.v)}${scoreBadge(d)}<span class="store-badge">${escape(d.store)}</span></div>
+  <div class="card-top">${verdictPill(d.v)}${skipTag(d)}${condBadgesInline(d)}${scoreBadge(d)}<span class="store-badge">${escape(d.store)}</span></div>
   <h3><a href="${escape(d.url)}" rel="noopener">${escape(d.name)}</a></h3>
   <p class="spec">${escape(d.spec)}</p>
   <div class="price-row"><span class="sale">${usd(d.sale)}</span><s class="usual">${usdWas(d.usual, d.sale)}</s><span class="pct-pill">−${pctOff(d)}%</span><span class="save-amt">Save ${usd(Math.max(save, 0))}</span></div>
@@ -183,7 +203,6 @@ export function cardHtml(d, saved) {
   ${historyLine(d)}
   ${trueCutLine(d)}
   ${xs ? `<p class="xs-line">${xs}</p>` : ''}
-  ${condBadges(d)}
   <div class="card-foot"><span class="checked">Checked ${checkedLabel(d.at)} · <a href="${escape(d.srcUrl)}" rel="noopener">${escape(d.src)}</a></span></div>
   <div class="card-actions"><a class="store-link" href="${escape(d.url)}" rel="noopener">View at Store →</a><button class="mini-btn save-btn" type="button" data-save="${escape(d.id)}" aria-pressed="${saved ? 'true' : 'false'}">${saved ? '★ Saved' : '☆ Save'}</button><button class="mini-btn inspect-btn" type="button" data-inspect="${escape(d.id)}">Inspect</button></div>
 </article>`;
@@ -192,14 +211,13 @@ export function cardHtml(d, saved) {
 export function rowHtml(d, saved) {
   const save = moneySaved(d);
   return `<article class="row ${VERDICT_CLASS[d.v] ?? 'routine'}" data-id="${escape(d.id)}">
-  <div class="row-main"><div class="row-top">${verdictPill(d.v)}${scoreBadge(d)}<span class="store-badge">${escape(d.store)}</span></div>
+  <div class="row-main"><div class="row-top">${verdictPill(d.v)}${skipTag(d)}${condBadgesInline(d)}${scoreBadge(d)}<span class="store-badge">${escape(d.store)}</span></div>
   <h3><a href="${escape(d.url)}" rel="noopener">${escape(d.name)}</a></h3>
   <p class="spec">${escape(d.spec)}</p>
   <p class="evidence">${escape(d.ev)}</p>
   ${historyLine(d)}
   ${trueCutLine(d)}
   <p class="math-proof">(${usdWas(d.usual, d.sale)} − ${usd(d.sale)}) ÷ ${usdWas(d.usual, d.sale)} = ${pctOff(d)}% off · Save ${usd(Math.max(save, 0))}</p>
-  ${condBadges(d)}
   <span class="checked">Checked ${checkedLabel(d.at)} · <a href="${escape(d.srcUrl)}" rel="noopener">${escape(d.src)}</a></span></div>
   <div class="row-price"><span class="sale">${usd(d.sale)}</span><s class="usual">${usdWas(d.usual, d.sale)}</s><span class="pct-pill">−${pctOff(d)}%</span><span class="save-amt">Save ${usd(Math.max(save, 0))}</span>${crossStorePills(d)}</div>
   <div class="row-actions"><a class="store-link" href="${escape(d.url)}" rel="noopener">View at Store →</a><button class="mini-btn save-btn" type="button" data-save="${escape(d.id)}" aria-pressed="${saved ? 'true' : 'false'}">${saved ? '★ Saved' : '☆ Save'}</button><button class="mini-btn inspect-btn" type="button" data-inspect="${escape(d.id)}">Inspect</button></div>
