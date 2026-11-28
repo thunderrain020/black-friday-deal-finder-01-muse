@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PriceCheck Ledger — Real Black Friday Deals, Checked Nov 27, 2026</title>
-<meta name="description" content="A Black Friday deal finder of real deals checked by hand on Nov 27, 2026, each with its store, sale price, usual price, check time and an honest is-it-really-a-deal verdict.">
+<title>PriceCheck Ledger — Real Black Friday Deals, Checked Nov 28, 2026</title>
+<meta name="description" content="A Black Friday deal finder of real deals checked by hand on Nov 28, 2026, each with its store, sale price, usual price, check time, cross-store comparison and an honest is-it-really-a-deal verdict.">
 <link rel="stylesheet" href="styles.css">
 <script type="module" src="main.js"></script>
 </head>
@@ -14,87 +14,96 @@
     <a class="wordmark" href="#/">
       <span class="wordmark-mark" aria-hidden="true">✓</span>
       <span class="wordmark-text">PriceCheck <b>Ledger</b></span>
-      <span class="wordmark-tag">Black Friday · checked by hand</span>
     </a>
+    <label class="search-box">
+      <span class="visually-hidden">Search deals</span>
+      <input id="search" type="search" placeholder="Search product, brand, or store…" autocomplete="off">
+    </label>
     <nav class="masthead-nav" aria-label="Sections">
-      <a href="#/" data-nav="deals">All deals</a>
-      <a href="#/compare" data-nav="compare">Compare</a>
-      <a href="#/audit" data-nav="audit">Audit log</a>
+      <a href="#/" data-nav="deals">Deals</a>
+      <a href="#/compare" data-nav="compare">Store vs Store</a>
+      <a href="#/traps" data-nav="traps">Price Traps</a>
+      <a href="#/audit" data-nav="audit">Audit Log</a>
       <a href="#/shortlist" data-nav="shortlist">Shortlist <span id="shortlist-count" class="pill-count">0</span></a>
     </nav>
   </div>
 </header>
 
 <main id="app">
-  <section class="command" aria-label="Find deals">
-    <div class="command-top">
-      <h1>Every deal checked. Every price honest.</h1>
-      <p class="command-sub"><span id="deal-count">—</span> verified Black Friday &amp; Cyber Monday deals · all prices read from the store or a named deals source on <strong>Nov 27, 2026</strong> · no invented prices, ever.</p>
-    </div>
-    <div class="search-row">
-      <label class="search-box">
-        <span class="visually-hidden">Search deals</span>
-        <input id="search" type="search" placeholder="Search product, brand, or store…" autocomplete="off">
-      </label>
-      <button id="export-csv" class="btn btn-ghost" type="button">Export shortlist CSV</button>
-    </div>
-    <div class="filters" role="group" aria-label="Filters">
-      <label>Category
-        <select id="filter-category">
-          <option value="">All categories</option>
-          <option>Laptops &amp; PC</option>
-          <option>Audio &amp; TV</option>
-          <option>Smart Home</option>
-          <option>Gaming</option>
-          <option>Kitchen &amp; Home</option>
-        </select>
-      </label>
-      <label>Store
-        <select id="filter-store">
-          <option value="">All stores</option>
-        </select>
-      </label>
-      <label>Discount
-        <select id="filter-discount">
-          <option value="0">Any discount</option>
-          <option value="20">20%+ off</option>
-          <option value="35">35%+ off</option>
-          <option value="50">50%+ off</option>
-        </select>
-      </label>
-      <label>Verdict
-        <select id="filter-verdict">
-          <option value="">All verdicts</option>
-          <option value="lows">True lows only</option>
-          <option value="hide-weak">Hide routine / inflated</option>
-        </select>
-      </label>
-      <label>Sort
-        <select id="sort">
-          <option value="score">Best deal score</option>
-          <option value="saved">Biggest $ saved</option>
-          <option value="pct">Biggest % off</option>
-          <option value="price">Lowest price</option>
-          <option value="recent">Recently checked</option>
-        </select>
-      </label>
-    </div>
-  </section>
+  <section class="kpi-strip" id="kpi-strip" aria-label="Totals"></section>
 
-  <section id="spotlight" class="spotlight" aria-label="Cross-store price check"></section>
+  <button id="rail-toggle" class="rail-toggle" type="button" aria-expanded="false" aria-controls="rail">Filters</button>
+  <div class="layout" id="layout">
+    <aside class="rail" id="rail" aria-label="Filters">
+      <div class="rail-head"><h2>Filters</h2><button id="rail-clear" class="mini-btn" type="button">Clear all</button></div>
+      <section class="facet" aria-label="Is it a deal?">
+        <h3>Is it a deal?</h3>
+        <label class="facet-opt"><input type="checkbox" data-verdict="New Low"> New Low <span class="count" data-count-verdict="New Low"></span></label>
+        <label class="facet-opt"><input type="checkbox" data-verdict="Strong Price"> Strong Price <span class="count" data-count-verdict="Strong Price"></span></label>
+        <label class="facet-opt"><input type="checkbox" data-verdict="Routine Sale"> Routine Sale <span class="count" data-count-verdict="Routine Sale"></span></label>
+        <label class="facet-opt"><input type="checkbox" data-verdict="Inflated List"> Inflated List <span class="count" data-count-verdict="Inflated List"></span></label>
+        <div class="toggle-row">
+          <button id="toggle-bargains" class="toggle-btn" type="button" aria-pressed="false">Real Bargains Only</button>
+          <button id="toggle-traps" class="toggle-btn" type="button" aria-pressed="false">Only Traps</button>
+        </div>
+      </section>
+      <section class="facet" aria-label="Category">
+        <h3>Category</h3>
+        <div id="facet-category"></div>
+      </section>
+      <section class="facet" aria-label="Store">
+        <h3>Store</h3>
+        <div id="facet-store" class="facet-scroll"></div>
+      </section>
+      <section class="facet" aria-label="Minimum discount">
+        <h3>Minimum discount</h3>
+        <label class="facet-opt"><input type="radio" name="mindisc" value="0" checked> Any discount</label>
+        <label class="facet-opt"><input type="radio" name="mindisc" value="10"> 10%+ off <span class="count" data-count-disc="10"></span></label>
+        <label class="facet-opt"><input type="radio" name="mindisc" value="25"> 25%+ off <span class="count" data-count-disc="25"></span></label>
+        <label class="facet-opt"><input type="radio" name="mindisc" value="40"> 40%+ off <span class="count" data-count-disc="40"></span></label>
+        <label class="facet-opt"><input type="radio" name="mindisc" value="50"> 50%+ off <span class="count" data-count-disc="50"></span></label>
+      </section>
+      <section class="facet" aria-label="Price bracket">
+        <h3>Price bracket</h3>
+        <label class="facet-opt"><input type="radio" name="bracket" value="" checked> Any price</label>
+        <label class="facet-opt"><input type="radio" name="bracket" value="u50"> Under $50 <span class="count" data-count-bracket="u50"></span></label>
+        <label class="facet-opt"><input type="radio" name="bracket" value="50-199"> $50–$199 <span class="count" data-count-bracket="50-199"></span></label>
+        <label class="facet-opt"><input type="radio" name="bracket" value="200-699"> $200–$699 <span class="count" data-count-bracket="200-699"></span></label>
+        <label class="facet-opt"><input type="radio" name="bracket" value="700p"> $700+ <span class="count" data-count-bracket="700p"></span></label>
+      </section>
+    </aside>
 
-  <section aria-label="Deals">
-    <div class="results-line"><span id="results-count"></span><span id="active-filters"></span></div>
-    <div id="grid" class="grid"></div>
-    <p id="empty" class="empty" hidden>No deal matches those filters. Clear the search or widen a filter.</p>
-  </section>
+    <div class="main-col">
+      <section id="spotlight" class="spotlight" aria-label="Cross-store price check"></section>
+      <section aria-label="Deals">
+        <div class="results-bar">
+          <span id="results-count"></span>
+          <span id="active-chips" class="chips"></span>
+          <span class="results-right">
+            <label class="sort-label">Sort <select id="sort">
+              <option value="score">Best deal score</option>
+              <option value="saved">Biggest $ saved</option>
+              <option value="pct">Biggest % off</option>
+              <option value="price">Lowest price</option>
+              <option value="recent">Recently checked</option>
+            </select></label>
+            <span class="view-toggle" role="group" aria-label="View">
+              <button id="view-grid" class="view-btn active" type="button" aria-pressed="true">Grid</button>
+              <button id="view-list" class="view-btn" type="button" aria-pressed="false">List</button>
+            </span>
+          </span>
+        </div>
+        <div id="grid" class="grid"></div>
+        <p id="empty" class="empty" hidden>No deal matches those filters. Clear the search or widen a filter.</p>
+      </section>
+    </div>
+  </div>
 
-  <section id="drawer" class="drawer" hidden></section>
   <section id="subview" class="subview" hidden></section>
 </main>
 
 <footer class="colophon">
-  <p><strong>How we check.</strong> Every price on this page was read on Nov 27, 2026 from the store's own page or from a named deals source that names the store — the source is printed on each card and in the <a href="#/audit">audit log</a>. Discounts are exact: <code>% off = round((1 − sale ÷ usual) × 100)</code>. A <b>Routine Sale</b> or <b>Inflated</b> flag means we found the same price before, or the “was” price is not real — we list those too, so you can see what is not a deal.</p>
+  <p><strong>How we check.</strong> Every price on this page was read on Nov 28, 2026 from the store's own page or from a named deals source that names the store — the source is printed on each card and in the <a href="#/audit">audit log</a>. Discounts are exact: <code>% off = round((1 − sale ÷ usual) × 100)</code>. A <b>Routine Sale</b> or <b>Inflated List</b> flag means we found the same price before, or the "was" price is not real — we list those too, so you can see what is not a deal.</p>
   <p>PriceCheck Ledger is an independent, original site. Store names belong to their owners; links go to the stores. Prices change — check the store before you buy.</p>
 </footer>
 </body>

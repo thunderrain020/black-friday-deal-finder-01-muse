@@ -1,74 +1,124 @@
-// Shared rendering helpers for PriceCheck Ledger: money, verdicts, deal scores and cards.
-// Every value that reaches the page is escaped here.
+// Shared rendering helpers for PriceCheck Ledger V2: money, verdicts, deal scores,
+// cards, sparklines and cross-store chips. Every value that reaches the page is
+// escaped here. Deal fields (see app/data/deals.js): id, name, spec, store, cat,
+// sale, usual, pct, save, url, src, srcUrl, at, v, ev, xs?, h?, promo?
 
 export const escape = (s) =>
   String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-export const usd = (n) =>
-  `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\.00$/, '')}`;
+export const usd = (n) => {
+  const v = Number(n);
+  const s = v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `$${s.replace(/\.00$/, '')}`;
+};
 
-export const moneySaved = (d) => d.usualPrice - d.salePrice;
+export const moneySaved = (d) => Number((d.usual - d.sale).toFixed(2));
 
-export const pctOff = (d) => Math.round((1 - d.salePrice / d.usualPrice) * 100);
+export const pctOff = (d) => Math.round((1 - d.sale / d.usual) * 100);
 
 export const VERDICT_CLASS = {
-  'All-Time Low': 'low',
+  'New Low': 'low',
   'Strong Price': 'strong',
   'Routine Sale': 'routine',
-  'Inflated / Skip': 'inflated',
+  'Inflated List': 'inflated',
 };
 
 export const VERDICT_LABEL = {
-  'All-Time Low': 'All-Time Low',
-  'Strong Price': 'Strong Deal',
-  'Routine Sale': 'Routine Sale',
-  'Inflated / Skip': 'Inflated MSRP',
+  'New Low': 'NEW LOW',
+  'Strong Price': 'STRONG PRICE',
+  'Routine Sale': 'ROUTINE SALE',
+  'Inflated List': 'INFLATED LIST',
 };
 
-export function verdictPill(verdict) {
-  const cls = VERDICT_CLASS[verdict] ?? 'routine';
-  return `<span class="verdict verdict-${cls}">${escape(VERDICT_LABEL[verdict] ?? verdict)}</span>`;
+export function verdictPill(v) {
+  const cls = VERDICT_CLASS[v] ?? 'routine';
+  return `<span class="verdict verdict-${cls}">${escape(VERDICT_LABEL[v] ?? v)}</span>`;
 }
 
 export function checkedLabel(iso) {
   const d = new Date(iso);
   return d.toLocaleString('en-US', {
-    month: 'short', day: 'numeric', year: 'numeric',
+    month: 'short', day: 'numeric',
     hour: 'numeric', minute: '2-digit', timeZone: 'UTC',
   }) + ' UTC';
 }
 
-// Deal score: percentage off first, then dollars saved, then the verdict's weight.
+// Deal Score 0-100: verdict base, then how deep the cut is, then dollars saved.
+// Traps are capped low on purpose: an Inflated List can never score above 35,
+// a Routine Sale never above 55, however big its crossed-out "was" looks.
+// The curve is deliberately unsaturated so real differences show: two New Lows
+// at 60% and 40% off should not both read 100.
 export function dealScore(d) {
-  const bonus = { 'All-Time Low': 30, 'Strong Price': 15, 'Routine Sale': 0, 'Inflated / Skip': -20 }[d.verdict] ?? 0;
-  return pctOff(d) * 1.5 + Math.min(moneySaved(d), 400) / 10 + bonus;
+  const base = { 'New Low': 80, 'Strong Price': 65, 'Routine Sale': 42, 'Inflated List': 22 }[d.v] ?? 42;
+  let s = Math.round(base + (pctOff(d) - 30) / 3 + (Math.min(Math.max(moneySaved(d), 0), 300) / 300) * 6);
+  s = Math.max(5, Math.min(100, s));
+  if (d.v === 'Inflated List') s = Math.min(s, 35);
+  if (d.v === 'Routine Sale') s = Math.min(s, 55);
+  return s;
 }
 
-export function cardHtml(d, saved, compared) {
-  const savedAmt = moneySaved(d);
-  const promo = d.promo
-    ? `<p class="promo">Promo: ${escape(d.promo)}</p>`
-    : '';
-  return `<article class="card" data-id="${escape(d.id)}">
-  <div class="card-head">
-    <span class="store-badge">${escape(d.store)}</span>
-    <span class="category-tag">${escape(d.category)}</span>
-  </div>
-  <h3><a href="${escape(d.productUrl)}" rel="noopener">${escape(d.name)}</a></h3>
+export function scoreBadge(d) {
+  const s = dealScore(d);
+  const cls = s >= 80 ? 'hi' : s >= 60 ? 'mid' : s >= 40 ? 'lo' : 'bad';
+  return `<span class="score score-${cls}" title="Deal Score ${s}/100">${s}</span>`;
+}
+
+// Mini inline SVG price-trend sparkline from real history points [[label, price], ...].
+export function sparkline(h) {
+  if (!h || h.length < 2) return '';
+  const pts = h.map((p) => Number(p[1]));
+  const lo = Math.min(...pts);
+  const hi = Math.max(...pts);
+  const span = hi - lo || 1;
+  const w = 116, ht = 26, pad = 2;
+  const xs = pts.map((_, i) => pad + (i * (w - pad * 2)) / (pts.length - 1));
+  const ys = pts.map((p) => pad + ((hi - p) / span) * (ht - pad * 2));
+  const line = xs.map((x, i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${ys[i].toFixed(1)}`).join(' ');
+  const last = pts[pts.length - 1];
+  const first = pts[0];
+  const trend = last < first ? 'down' : last > first ? 'up' : 'flat';
+  return `<svg class="spark spark-${trend}" width="${w}" height="${ht}" viewBox="0 0 ${w} ${ht}" aria-hidden="true"><path d="${line}" fill="none" stroke-width="1.8"/><circle cx="${xs[xs.length - 1].toFixed(1)}" cy="${ys[ys.length - 1].toFixed(1)}" r="2.6"/></svg>`;
+}
+
+// Inline cross-store chip: cheapest store wins, or a warning when another store is cheaper.
+export function crossStoreChip(d) {
+  if (!d.xs || !d.xs.length) return '';
+  const all = [[d.store, d.sale], ...d.xs];
+  const best = all.reduce((a, b) => (b[1] < a[1] ? b : a));
+  if (best[0] === d.store) {
+    const next = all.filter((p) => p[0] !== d.store).sort((a, b) => a[1] - b[1])[0];
+    return `<span class="xs-chip xs-best">✓ Lowest of ${all.length} stores${next ? ` · next ${usd(next[1])}` : ''}</span>`;
+  }
+  return `<span class="xs-chip xs-warn">⚠ ${usd(best[1])} at ${escape(best[0])} — ${usd(d.sale - best[1])} cheaper there</span>`;
+}
+
+export function cardHtml(d, saved) {
+  const save = moneySaved(d);
+  const promo = d.promo ? `<p class="promo">Promo: ${escape(d.promo)}</p>` : '';
+  const spark = sparkline(d.h);
+  const xs = crossStoreChip(d);
+  return `<article class="card ${VERDICT_CLASS[d.v] ?? 'routine'}" data-id="${escape(d.id)}">
+  <div class="card-top">${verdictPill(d.v)}${scoreBadge(d)}<span class="store-badge">${escape(d.store)}</span></div>
+  <h3><a href="${escape(d.url)}" rel="noopener">${escape(d.name)}</a></h3>
   <p class="spec">${escape(d.spec)}</p>
-  <div class="price-row">
-    <span class="sale">${usd(d.salePrice)}</span>
-    <s class="usual">${usd(d.usualPrice)}</s>
-  </div>
-  <p class="save-line">${pctOff(d)}% off · Save ${usd(savedAmt)}</p>
-  ${verdictPill(d.verdict)}
-  <p class="evidence">${escape(d.evidence)}</p>
-  <p class="checked">Checked ${checkedLabel(d.checkedAt)} · Source: <a href="${escape(d.sourceUrl)}" rel="noopener">${escape(d.sourceName)}</a></p>
+  <div class="price-row"><span class="sale">${usd(d.sale)}</span><s class="usual">${usd(d.usual)}</s><span class="pct-pill">−${pctOff(d)}%</span><span class="save-amt">Save ${usd(Math.max(save, 0))}</span></div>
+  <div class="ev-row"><p class="evidence">${escape(d.ev)}</p>${spark}</div>
+  ${xs ? `<p class="xs-line">${xs}</p>` : ''}
   ${promo}
-  <div class="card-actions">
-    <a class="store-link" href="${escape(d.productUrl)}" rel="noopener">View at Store →</a>
-    <button class="mini-btn save-btn" type="button" data-save="${escape(d.id)}" aria-pressed="${saved ? 'true' : 'false'}">${saved ? '★ Saved' : '☆ Save'}</button>
-    <button class="mini-btn compare-btn" type="button" data-compare="${escape(d.id)}" aria-pressed="${compared ? 'true' : 'false'}">${compared ? '✓ Comparing' : '+ Compare'}</button>
-  </div>
+  <div class="card-foot"><span class="checked">Checked ${checkedLabel(d.at)} · <a href="${escape(d.srcUrl)}" rel="noopener">${escape(d.src)}</a></span></div>
+  <div class="card-actions"><a class="store-link" href="${escape(d.url)}" rel="noopener">View at Store →</a><button class="mini-btn save-btn" type="button" data-save="${escape(d.id)}" aria-pressed="${saved ? 'true' : 'false'}">${saved ? '★ Saved' : '☆ Save'}</button><button class="mini-btn inspect-btn" type="button" data-inspect="${escape(d.id)}">Inspect</button></div>
+</article>`;
+}
+
+export function rowHtml(d, saved) {
+  const save = moneySaved(d);
+  return `<article class="row ${VERDICT_CLASS[d.v] ?? 'routine'}" data-id="${escape(d.id)}">
+  <div class="row-main"><div class="row-top">${verdictPill(d.v)}${scoreBadge(d)}<span class="store-badge">${escape(d.store)}</span></div>
+  <h3><a href="${escape(d.url)}" rel="noopener">${escape(d.name)}</a></h3>
+  <p class="spec">${escape(d.spec)}</p>
+  <p class="evidence">${escape(d.ev)}</p>
+  <span class="checked">Checked ${checkedLabel(d.at)} · <a href="${escape(d.srcUrl)}" rel="noopener">${escape(d.src)}</a></span></div>
+  <div class="row-price"><span class="sale">${usd(d.sale)}</span><s class="usual">${usd(d.usual)}</s><span class="pct-pill">−${pctOff(d)}%</span><span class="save-amt">Save ${usd(Math.max(save, 0))}</span>${crossStoreChip(d)}</div>
+  <div class="row-actions"><a class="store-link" href="${escape(d.url)}" rel="noopener">View at Store →</a><button class="mini-btn save-btn" type="button" data-save="${escape(d.id)}" aria-pressed="${saved ? 'true' : 'false'}">${saved ? '★ Saved' : '☆ Save'}</button><button class="mini-btn inspect-btn" type="button" data-inspect="${escape(d.id)}">Inspect</button></div>
 </article>`;
 }

@@ -6,27 +6,42 @@
 
 A Black Friday & Cyber Monday deal finder for
 [make.fun's `black-friday-deal-finder-01` bounty](https://make.fun/bounty/black-friday-deal-finder-01)
-— every deal on it was found and price-checked by hand on **Nov 27, 2026**.
+— every deal on it was found and price-checked by hand on **Nov 28, 2026**.
 
 ## What it is
 
-- **Real, checked deals only.** Each card shows the product, its store, a direct link to
-  the product at that store, the sale price, the usual price, the exact discount, the time
-  the price was checked, and the source that showed the price. No invented prices, ever.
-- **An honest verdict on every deal** — All-Time Low, Strong Deal, Routine Sale, or
-  Inflated MSRP — with one line of evidence (price history, a 90-day average, or a
-  cross-store comparison). Routine and inflated sales are listed on purpose: a finder
-  that only ever says “great deal” is not checking anything.
-- **Search and filters that work**: text search, category, store, discount (20%+/35%+/50%+),
-  verdict (true lows only / hide routine & inflated), and five sort orders.
-- **Cross-store price check**: the Spotlight strip compares the same product across
-  stores wherever we found it twice; the Compare view puts any three deals side by side.
-- **Verification ledger** (`#/audit`): every deal re-checked — discount recomputed from
-  its two prices with a PASS mark, plus store breakdown and CSV/JSON export.
-- **Shortlist**: save deals on your device and export them as CSV.
+- **Real, checked deals only.** 203 deals across 26 stores and 11 categories. Each card
+  shows the product, its store, a link to the product at that store (or, where Amazon
+  blocked direct reads, the named deal source that showed the price), the sale price,
+  the usual price, the exact discount, the time the price was checked, and the source
+  that showed the price. No invented prices, ever.
+- **An honest verdict on every deal** — New Low (45), Strong Price (117), Routine Sale
+  (27), or Inflated List (14) — with one line of evidence (price history, a 90-day
+  average, or a cross-store comparison). Routine and inflated sales are listed on
+  purpose: a finder that only ever says “great deal” is not checking anything.
+- **Deal Score 0–100 on every card**, from verdict + depth of cut + dollars saved.
+  Traps are capped low on purpose: an Inflated List can never score above 35, a
+  Routine Sale never above 55, however big its crossed-out “was” looks.
+- **Search and facet filters that work**: live search, verdict checkboxes (New Low /
+  Strong Price / Routine Sale / Inflated List) plus Real Bargains Only and Only Traps
+  toggles, category and store facets with live counts, minimum discount (10%+/25%+/40%+/50%+),
+  price brackets, removable filter chips, and five sort orders. Grid and List views.
+- **Cross-store price check**: 79 matchups. The spotlight strip and every card's chip
+  compare the same product across stores wherever we found it twice; the Store vs Store
+  view (`#/compare`) puts any two stores head to head with a winner per product.
+- **Price Traps view** (`#/traps`): all Routine Sale and Inflated List deals, worst
+  fake discounts first.
+- **Deal Price-Truth Inspector** (`#/deal/<id>`): 90-day history chart drawn only from
+  real dated points, honest-price vs store-“was” bars, an out-the-door net price
+  calculator (coupon $ / cashback % / tax % / shipping $), the Why-It-Scores breakdown,
+  and the cross-store table — plus shortlist export and the math audit summary.
+- **Audit Log** (`#/audit`): every deal re-checked — discount and dollars saved
+  recomputed from its two prices with a PASS mark, plus store breakdown and CSV/JSON
+  export of all deals.
+- **Shortlist**: save deals on your device and export them as CSV or JSON.
 - **Fast and tiny**: zero frameworks, no build step, no external loads of any kind.
-  First load is `index.html` + one stylesheet + two small modules; the compare drawer
-  and audit views load later via `import()`.
+  First load is `index.html` + one stylesheet + two small modules and the data file;
+  compare, inspector and audit views load later via `import()`.
 
 ## Run it
 
@@ -46,13 +61,14 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 ```
 app/
-  index.html        page shell: masthead, search + filters, spotlight, grid
-  styles.css        warm-paper design, verdict badges, phone layout
-  main.js           state, filters, sorting, watchlist, CSV, routing, spotlight
-  views.js          cards, verdicts, deal score, money formatting
-  compare.js        lazy: side-by-side compare drawer (#/compare)
-  audit.js          lazy: verification ledger + shortlist (#/audit, #/shortlist)
-  data/deals.js     the verified deals (checked Nov 27, 2026)
+  index.html        page shell: sticky header, KPI strip, facet rail, grid
+  styles.css        warm-paper design, verdict badges, dense cards, phone layout
+  main.js           state, filters, chips, sorting, shortlist, CSV/JSON, routing, spotlight
+  views.js          cards, rows, verdicts, deal score, sparklines, cross-store chips
+  compare.js        lazy: Store vs Store head-to-head (#/compare)
+  detail.js         lazy: Deal Price-Truth Inspector (#/deal/<id>)
+  audit.js          lazy: audit log + shortlist (#/audit, #/shortlist)
+  data/deals.js     the verified deals (checked Nov 28, 2026)
 main.ts             hands the site in: copies app/ + screenshots/, writes dossier.json
 vendor/makefun-frontend.ts   the kit's copy, unchanged
 screenshots/       real browser renders of the site
