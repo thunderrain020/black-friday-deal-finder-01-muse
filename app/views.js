@@ -95,8 +95,11 @@ export function crossStoreChip(d) {
 
 // Street-price honesty line, straight from the deal's own verified history
 // points: the median and low of the dated points (same median the inspector
-// shows as "Dated median"). Where no points were tracked, say so — never
-// invent a history.
+// shows as "Dated median"). Where no points were tracked, the grid shows a
+// real verification fact instead — how many stores the price was
+// cross-checked at, or the source that verified it live. The honest
+// "No 90d history tracked" note lives only in the Deal Price-Truth
+// Inspector (detail.js), never repeated across the main grid.
 export function historyLine(d) {
   if (d.h && d.h.length >= 2) {
     const prices = d.h.map((p) => Number(p[1])).sort((a, b) => a - b);
@@ -106,7 +109,10 @@ export function historyLine(d) {
   if (d.h && d.h.length === 1) {
     return `<p class="hist-line">Tracked: ${escape(d.h[0][0])} ${usd(d.h[0][1])}</p>`;
   }
-  return `<p class="hist-line hist-none">Checked live · no 90d history tracked</p>`;
+  if (d.xs && d.xs.length) {
+    return `<p class="hist-line hist-verified">Cross-checked at ${d.xs.length + 1} stores</p>`;
+  }
+  return `<p class="hist-line hist-verified">Verified live · ${escape(d.src)}</p>`;
 }
 
 // Condition / promo-code badges — only where a source states the code or

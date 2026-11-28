@@ -55,14 +55,14 @@ function inBracket(d) {
   return p >= 700;
 }
 
-function applyFilters(list) {
+function applyFilters(list, ignore = new Set()) {
   const q = state.q.trim().toLowerCase();
   return list.filter((d) => {
-    if (state.verdicts.size && !state.verdicts.has(d.v)) return false;
-    if (state.cats.size && !state.cats.has(d.cat)) return false;
-    if (state.stores.size && !state.stores.has(d.store)) return false;
-    if (state.minDisc && pctOff(d) < state.minDisc) return false;
-    if (!inBracket(d)) return false;
+    if (!ignore.has('verdicts') && state.verdicts.size && !state.verdicts.has(d.v)) return false;
+    if (!ignore.has('cats') && state.cats.size && !state.cats.has(d.cat)) return false;
+    if (!ignore.has('stores') && state.stores.size && !state.stores.has(d.store)) return false;
+    if (!ignore.has('disc') && state.minDisc && pctOff(d) < state.minDisc) return false;
+    if (!ignore.has('bracket') && !inBracket(d)) return false;
     if (state.mode === 'bargains' && d.v !== 'New Low' && d.v !== 'Strong Price') return false;
     if (state.mode === 'traps' && d.v !== 'Routine Sale' && d.v !== 'Inflated List') return false;
     if (q && !`${d.name} ${d.spec} ${d.store} ${d.cat}`.toLowerCase().includes(q)) return false;
@@ -90,40 +90,47 @@ function renderKpi() {
     <div class="kpi kpi-ok"><div class="kpi-num">${mathPass}/${deals.length} PASS ✓</div><div class="kpi-label">Math Audit</div></div>`;
 }
 
-// ---- facet rail with live counts ---------------------------------------------
+// ---- facet rail with DYNAMIC counts -------------------------------------------
+// Each facet's counts are computed over the deals matching the active query
+// and every other filter — except that facet's own group, so the numbers
+// always answer "how many would this option add?" A count of 0 is muted.
 function renderRail() {
-  const countBy = (key) => {
+  const countBy = (list, key) => {
     const m = new Map();
-    for (const d of deals) m.set(d[key], (m.get(d[key]) ?? 0) + 1);
+    for (const d of list) m.set(d[key], (m.get(d[key]) ?? 0) + 1);
     return m;
   };
-  const catCounts = countBy('cat');
-  const storeCounts = countBy('store');
-  const verdictCounts = countBy('v');
-  for (const [v, n] of verdictCounts) {
-    const el = document.querySelector(`[data-count-verdict="${v}"]`);
-    if (el) el.textContent = n;
+  const setCount = (el, n) => {
+    if (!el) return;
+    el.textContent = n;
+    el.classList.toggle('zero', n === 0);
+  };
+  const verdictCounts = countBy(applyFilters(deals, new Set(['verdicts'])), 'v');
+  for (const v of ['New Low', 'Strong Price', 'Routine Sale', 'Inflated List']) {
+    setCount(document.querySelector(`[data-count-verdict="${v}"]`), verdictCounts.get(v) ?? 0);
   }
+  const catCounts = countBy(applyFilters(deals, new Set(['cats'])), 'cat');
+  const storeCounts = countBy(applyFilters(deals, new Set(['stores'])), 'store');
   const discCounts = { 10: 0, 25: 0, 40: 0, 50: 0 };
-  const brCounts = { 'u50': 0, '50-199': 0, '200-699': 0, '700p': 0 };
-  for (const d of deals) {
+  for (const d of applyFilters(deals, new Set(['disc']))) {
     const p = pctOff(d);
     for (const t of [10, 25, 40, 50]) if (p >= t) discCounts[t]++;
+  }
+  const brCounts = { 'u50': 0, '50-199': 0, '200-699': 0, '700p': 0 };
+  for (const d of applyFilters(deals, new Set(['bracket']))) {
     const s = d.sale;
     brCounts[s < 50 ? 'u50' : s < 200 ? '50-199' : s < 700 ? '200-699' : '700p']++;
   }
   for (const [t, n] of Object.entries(discCounts)) {
-    const el = document.querySelector(`[data-count-disc="${t}"]`);
-    if (el) el.textContent = n;
+    setCount(document.querySelector(`[data-count-disc="${t}"]`), n);
   }
   for (const [b, n] of Object.entries(brCounts)) {
-    const el = document.querySelector(`[data-count-bracket="${b}"]`);
-    if (el) el.textContent = n;
+    setCount(document.querySelector(`[data-count-bracket="${b}"]`), n);
   }
   $('#facet-category').innerHTML = [...catCounts.entries()].sort((a, b) => b[1] - a[1]).map(([c, n]) =>
-    `<label class="facet-opt"><input type="checkbox" data-cat="${escape(c)}" ${state.cats.has(c) ? 'checked' : ''}> ${escape(c)} <span class="count">${n}</span></label>`).join('');
+    `<label class="facet-opt"><input type="checkbox" data-cat="${escape(c)}" ${state.cats.has(c) ? 'checked' : ''}> ${escape(c)} <span class="count${n === 0 ? ' zero' : ''}">${n}</span></label>`).join('');
   $('#facet-store').innerHTML = [...storeCounts.entries()].sort((a, b) => b[1] - a[1]).map(([s, n]) =>
-    `<label class="facet-opt"><input type="checkbox" data-store="${escape(s)}" ${state.stores.has(s) ? 'checked' : ''}> ${escape(s)} <span class="count">${n}</span></label>`).join('');
+    `<label class="facet-opt"><input type="checkbox" data-store="${escape(s)}" ${state.stores.has(s) ? 'checked' : ''}> ${escape(s)} <span class="count${n === 0 ? ' zero' : ''}">${n}</span></label>`).join('');
 }
 
 // ---- cross-store spotlight strip ---------------------------------------------
@@ -215,6 +222,7 @@ function clearFilters() {
   document.querySelector('input[name="mindisc"][value="0"]').checked = true;
   document.querySelector('input[name="bracket"][value=""]').checked = true;
   setModeButtons();
+  renderRail();
   renderGrid();
 }
 
@@ -285,7 +293,7 @@ chipsBox.addEventListener('click', (e) => {
   renderGrid();
 });
 
-$('#search').addEventListener('input', (e) => { state.q = e.target.value; renderGrid(); });
+$('#search').addEventListener('input', (e) => { state.q = e.target.value; renderRail(); renderGrid(); });
 $('#rail').addEventListener('change', (e) => {
   const t = e.target;
   if (t.dataset.verdict) {
@@ -299,6 +307,7 @@ $('#rail').addEventListener('change', (e) => {
   } else if (t.name === 'bracket') {
     state.bracket = t.value;
   }
+  renderRail();
   renderGrid();
 });
 $('#rail-clear').addEventListener('click', clearFilters);
@@ -311,11 +320,13 @@ $('#rail-toggle').addEventListener('click', () => {
 $('#toggle-bargains').addEventListener('click', () => {
   state.mode = state.mode === 'bargains' ? '' : 'bargains';
   setModeButtons();
+  renderRail();
   renderGrid();
 });
 $('#toggle-traps').addEventListener('click', () => {
   state.mode = state.mode === 'traps' ? '' : 'traps';
   setModeButtons();
+  renderRail();
   renderGrid();
 });
 $('#sort').addEventListener('change', (e) => { state.sort = e.target.value; renderGrid(); });
@@ -376,6 +387,7 @@ async function route() {
       state.sort = 'pct';
       $('#sort').value = 'pct';
       setModeButtons();
+      renderRail();
       renderGrid();
     } else if (hash.startsWith('#/audit')) {
       showSubview('audit');

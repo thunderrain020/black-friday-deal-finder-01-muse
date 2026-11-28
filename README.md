@@ -15,8 +15,8 @@ A Black Friday & Cyber Monday deal finder for
   blocked direct reads, the named deal source that showed the price), the sale price,
   the usual price, the exact discount, the time the price was checked, and the source
   that showed the price. No invented prices, ever.
-- **An honest verdict on every deal** — New Low (45), Strong Price (117), Routine Sale
-  (27), or Inflated List (14) — with one line of evidence (price history, a 90-day
+- **An honest verdict on every deal** — New Low (44), Strong Price (117), Routine Sale
+  (28), or Inflated List (14) — with one line of evidence (price history, a 90-day
   average, or a cross-store comparison). Routine and inflated sales are listed on
   purpose: a finder that only ever says “great deal” is not checking anything.
 - **Deal Score 0–100 on every card**, from verdict + depth of cut + dollars saved.
@@ -24,15 +24,19 @@ A Black Friday & Cyber Monday deal finder for
   Routine Sale never above 55, however big its crossed-out “was” looks.
 - **Search and facet filters that work**: live search, verdict checkboxes (New Low /
   Strong Price / Routine Sale / Inflated List) plus Real Bargains Only and Only Traps
-  toggles, category and store facets with live counts, minimum discount (10%+/25%+/40%+/50%+),
+  toggles, category and store facets with counts that update live as you search and
+  filter (zeros muted), minimum discount (10%+/25%+/40%+/50%+),
   price brackets, removable filter chips, and five sort orders. Grid and List views.
 - **Cross-store price check**: 79 matchups. A compact 3-row Store vs Store table sits
   right above the grid — cheapest store, next store, gap saved, verdict, and a link to
   all 79 matchups — and every card's chip compares the same product across stores
   wherever we found it twice; the Store vs Store view (`#/compare`) puts any two
   stores head to head with a winner per product. Every card also carries its street-price
-  honesty line: the 90-day median and low from its real dated history points, or an
-  honest “Checked live · no 90d history tracked” where no history was found. Promo
+  honesty line: a mini 90-day sparkline with the 90-day median and low from its real
+  dated history points (56 deals, including all of the top 10 by Deal Score), or the
+  real verification fact — “Cross-checked at N stores” or “Verified live · <Source>” —
+  where no 90-day history was found; the honest “No 90d history tracked” note lives
+  inside the Deal Price-Truth Inspector. Promo
   codes and conditions (e.g. `Code: BFRIDAY`, color-specific, membership required)
   appear as badges only where a source states them.
 - **Price Traps view** (`#/traps`): all Routine Sale and Inflated List deals, worst
