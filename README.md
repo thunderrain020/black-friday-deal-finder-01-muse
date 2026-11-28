@@ -37,14 +37,20 @@ public API / store feed on **Nov 28, 2026**.
   with a serif `PriceCheck Ledger` wordmark and a monospace `BLACK FRIDAY
   PRICE-TRUTH DESK` kicker, followed by a double-ruled broadsheet telemetry
   strip on warm newsprint paper (`#F5F1E8`) reading the real totals — deals,
-  stores, true lows, cross-store matchups, price traps, and the math-audit
-  result. Cards sit on a `#F4EFE6` newsprint canvas as `#FFFDF9` sheets with
-  `1px #DDD6C7` borders and tight 6px corners; verdict badges are editorial
-  stamps (1px border + tinted fill + tracked caps). Prices, percentages,
-  savings, check times and audit formulas are tabular monospace, with a warm
-  highlighter wash on the winning sale price; the struck-through “was” price
-  carries matching `.00` decimals whenever the sale price has cents, so
-  `$398.00` can never be misread next to `$169.99`. The grid renders the first
+  stores, true lows, multi-store matchups, flagged routine/inflated deals —
+  with the math-audit result in its own separated pill (`1905/1905 MATH PASS
+  ✓`), so no reader can mistake a deal count for a test result. On phones
+  the strip condenses to one line (`1,905 deals · 50 stores · 100% math audit
+  pass`) and the search input takes its own full-width row under the masthead,
+  so its placeholder never clips. Cards sit on a `#F3EFE6` newsprint canvas as
+  `#FFFDF8` ivory sheets with `1px #DED7C8` borders, 10px corners and a soft
+  shadow; verdict badges are editorial stamps (1px border + tinted fill +
+  tracked caps). Prices, percentages, savings, check times and audit formulas
+  are tabular monospace, with a warm highlighter wash on the winning sale
+  price; the struck-through “was” price carries matching `.00` decimals
+  whenever the sale price has cents, so `$398.00` can never be misread next
+  to `$169.99`. `View at Store →` is a filled dark-ink primary button, with
+  `Save` and `Inspect` as bordered secondaries beside it. The grid renders the first
   240 rows with a “Show all N deals” button, so the full 1,905-deal catalog
   never stalls the page.
 - **Search and facet filters that work**: live search, verdict checkboxes (New Low /
@@ -53,10 +59,12 @@ public API / store feed on **Nov 28, 2026**.
   filter (zeros muted), minimum discount (10%+/25%+/40%+/50%+),
   price brackets, removable filter chips, and five sort orders. Grid and List views.
 - **Cross-store price check**: 714 matchups. A compact 3-row Store vs Store table sits
-  right above the grid — ranked by gap among curated flagship matchups, so it leads
+  right above the grid on the default unfiltered view — ranked by gap among curated flagship matchups, so it leads
   with recognizable bargains (Yale Assure Lock 2 Save $55, Garmin Dash Cam Mini 3
   Save $50.02, Dyson V12 Save $50) — cheapest store, next store, gap saved, verdict,
-  and a link to all 714 matchups. Every card with two or more tracked stores carries
+  and a link to all 714 matchups. It hides automatically whenever any search or
+  filter is active, so filtered views surface the matching deals at the top with
+  no unrelated products above them. Every card with two or more tracked stores carries
   an inline multi-store pill row listing each store's price right on the card
   (e.g. `★ Best Buy $169.99 · Amazon $199.99 (+$30)`); the Store vs Store view
   (`#/compare`) puts any two stores head to head with a winner per product. Every card also carries its street-price
@@ -73,7 +81,11 @@ public API / store feed on **Nov 28, 2026**.
   codes (`BFRIDAY`, `Code MONDAY`, `Code TINECO2026`), 3 conditions
   (color-specific price ×2, membership required), and 5 expiry notes (`Ends Nov 28`
   ×3, `Ends Nov 30` ×2, each verbatim from the deal's own evidence text). Nothing
-  is invented: a deal with no recorded condition shows no tag at all.
+  is invented: a deal with no recorded condition shows no tag at all. Every other
+  card — 1,894 of 1,905 — carries a subtle `No code needed` tag in its footer,
+  shown only where the deal has no promo/condition/expiry tag and its evidence
+  text mentions no code, coupon, clip, rebate or promo mechanism anywhere; the
+  three evidence texts that mention `CouponGreat` are only naming that source.
 - **Shopper-first card hierarchy (V8).** Every card keeps all its verified data
   but reads in six clean tiers: verdict stamp with any genuine condition pill
   inline beside it (`Ends Nov 28`, `Color-specific price`, verified promo code)
@@ -92,7 +104,9 @@ public API / store feed on **Nov 28, 2026**.
 - **Price Traps view** (`#/traps`): all Routine Sale and Inflated List deals, worst
   fake discounts first.
 - **Deal Price-Truth Inspector** (`#/deal/<id>`): 90-day history chart drawn only from
-  real dated points, honest-price vs store-“was” bars, the explicit arithmetic proof
+  real dated points, with a dashed crimson line at the store's `"was"` price and a
+  shaded band across the real street range (min/max of the dated points), so the
+  fake anchor sits visibly above the street cluster; honest-price vs store-“was” bars, the explicit arithmetic proof
   line — e.g. `($398.00 − $169.99) ÷ $398.00 = 57% off · Save $228.01` — computed
   from the deal's own numbers, a “Skip here” callout when another store is cheaper,
   an out-the-door net price calculator (coupon $ / cashback % / tax % / shipping $),

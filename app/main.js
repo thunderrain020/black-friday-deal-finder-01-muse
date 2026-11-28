@@ -12,6 +12,7 @@ const spotlight = $('#spotlight');
 const subview = $('#subview');
 const layout = $('#layout');
 const ledgerStrip = $('#ledger-strip');
+const ledgerMobile = $('#ledger-mobile');
 const resultsCount = $('#results-count');
 const chipsBox = $('#active-chips');
 const emptyMsg = $('#empty');
@@ -79,6 +80,10 @@ function filteredSorted() {
 // ---- ledger strip ---------------------------------------------------------------
 // One typographic line, hairline rules, real totals — no boxes. Re-renders
 // after the expanded catalog loads, so the counts are always the true totals.
+// V9: zero-ambiguity labels — "714 MULTI-STORE · 577 FLAGGED
+// (ROUTINE/INFLATED)" can no longer be misread as test errors, and the
+// math result sits in its own pill, visually separated from the deal
+// counts. Every number is still computed from the catalog, never typed.
 function renderLedger() {
   const lows = deals.filter((d) => d.v === 'New Low').length;
   const stores = new Set(deals.map((d) => d.store)).size;
@@ -89,9 +94,14 @@ function renderLedger() {
     <span class="ledger-item"><b>${deals.length.toLocaleString()}</b> Verified Deals</span>
     <span class="ledger-item"><b>${stores}</b> Stores</span>
     <span class="ledger-item"><b>${lows}</b> True Lows</span>
-    <span class="ledger-item"><b>${xs}</b> Cross-Store</span>
-    <span class="ledger-item"><b>${traps}</b> Price Traps</span>
-    <span class="ledger-item ledger-ok"><b>${mathPass}/${deals.length} PASS ✓</b> Math Audit</span>`;
+    <span class="ledger-item"><b>${xs}</b> Multi-Store</span>
+    <span class="ledger-item"><b>${traps}</b> Flagged (Routine/Inflated)</span>
+    <span class="ledger-item ledger-ok ledger-math"><b>${mathPass}/${deals.length} MATH PASS ✓</b></span>`;
+  // The phone strip is one compact line — deals, stores, and the audit
+  // result as a percentage — so Filters, Sort and the first two cards
+  // keep their breathing room above the fold.
+  const mathPct = Math.round((mathPass / deals.length) * 100);
+  ledgerMobile.innerHTML = `<b>${deals.length.toLocaleString()}</b> deals · <b>${stores}</b> stores · <b>${mathPct}%</b> math audit pass`;
 }
 
 // ---- facet rail with DYNAMIC counts -------------------------------------------
@@ -207,6 +217,11 @@ function renderGrid() {
   // disagree with the list beneath it.
   const trapBar = $('#trap-summary');
   const filtering = state.q || state.verdicts.size || state.cats.size || state.stores.size || state.minDisc || state.bracket || state.mode;
+  // V9: the spotlight belongs to the default overview only. The moment
+  // any search, facet, discount, bracket or mode is active, hide it so
+  // the matching deals surface at the top with zero unrelated products
+  // above them. Driven by the real filter state, never by the screenshot.
+  spotlight.hidden = Boolean(filtering);
   const caught = shown.filter((d) => d.v === 'Inflated List').length;
   const trapsSiteWide = deals.filter((d) => d.v === 'Routine Sale' || d.v === 'Inflated List').length;
   if (filtering && caught > 0) {
@@ -405,6 +420,7 @@ function showMain() {
   layout.hidden = false;
   $('#rail-toggle').hidden = false;
   ledgerStrip.hidden = false;
+  ledgerMobile.hidden = false;
   spotlight.hidden = false;
   document.querySelectorAll('.masthead-nav a').forEach((a) =>
     a.classList.toggle('active', a.dataset.nav === 'deals'));
@@ -414,6 +430,7 @@ function showSubview(nav) {
   layout.hidden = true;
   $('#rail-toggle').hidden = true;
   ledgerStrip.hidden = true;
+  ledgerMobile.hidden = true;
   subview.hidden = false;
   subview.innerHTML = '';
   document.querySelectorAll('.masthead-nav a').forEach((a) =>

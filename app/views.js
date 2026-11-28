@@ -178,6 +178,20 @@ export function condBadgesInline(d) {
     .map((b) => `<span class="cond-badge">${escape(b)}</span>`).join(' ');
 }
 
+// "No code needed" — shown only where the dataset actually supports that
+// no code is required: the deal carries no promo / condition / expiry tag,
+// and its evidence text mentions no code, coupon, clip, rebate or promo
+// mechanism anywhere. The three evidence texts that mention "CouponGreat"
+// are only naming that source, so the word-boundary test does not match
+// them — 1,894 of 1,905 deals qualify; the 11 that do not are exactly the
+// 11 cards carrying a real promo/cond/ends tag. Never shown otherwise.
+const CODE_WORD = /\bcode\b|\bcoupon\b|\bclip\b|\brebate\b|\bpromo\b/i;
+export function noCodeTag(d) {
+  if (d.promo || d.cond || d.ends) return '';
+  if (CODE_WORD.test(d.ev || '')) return '';
+  return '<span class="nocode-tag">No code needed</span>';
+}
+
 // Inflated List callout: the padded anchor must be unmistakable on the card
 // itself, not only inside Inspect. Kept separate from the verdict stamp so
 // the stamp's own label stays the dataset verdict.
@@ -203,7 +217,7 @@ export function cardHtml(d, saved) {
   ${historyLine(d)}
   ${trueCutLine(d)}
   ${xs ? `<p class="xs-line">${xs}</p>` : ''}
-  <div class="card-foot"><span class="checked">Checked ${checkedLabel(d.at)} · <a href="${escape(d.srcUrl)}" rel="noopener">${escape(d.src)}</a></span></div>
+  <div class="card-foot"><span class="checked">Checked ${checkedLabel(d.at)} · <a href="${escape(d.srcUrl)}" rel="noopener">${escape(d.src)}</a></span>${noCodeTag(d)}</div>
   <div class="card-actions"><a class="store-link" href="${escape(d.url)}" rel="noopener">View at Store →</a><button class="mini-btn save-btn" type="button" data-save="${escape(d.id)}" aria-pressed="${saved ? 'true' : 'false'}">${saved ? '★ Saved' : '☆ Save'}</button><button class="mini-btn inspect-btn" type="button" data-inspect="${escape(d.id)}">Inspect</button></div>
 </article>`;
 }
@@ -218,7 +232,7 @@ export function rowHtml(d, saved) {
   ${historyLine(d)}
   ${trueCutLine(d)}
   <p class="math-proof">(${usdWas(d.usual, d.sale)} − ${usd(d.sale)}) ÷ ${usdWas(d.usual, d.sale)} = ${pctOff(d)}% off · Save ${usd(Math.max(save, 0))}</p>
-  <span class="checked">Checked ${checkedLabel(d.at)} · <a href="${escape(d.srcUrl)}" rel="noopener">${escape(d.src)}</a></span></div>
+  <div class="row-foot"><span class="checked">Checked ${checkedLabel(d.at)} · <a href="${escape(d.srcUrl)}" rel="noopener">${escape(d.src)}</a></span>${noCodeTag(d)}</div></div>
   <div class="row-price"><span class="sale">${usd(d.sale)}</span><s class="usual">${usdWas(d.usual, d.sale)}</s><span class="pct-pill">−${pctOff(d)}%</span><span class="save-amt">Save ${usd(Math.max(save, 0))}</span>${crossStorePills(d)}</div>
   <div class="row-actions"><a class="store-link" href="${escape(d.url)}" rel="noopener">View at Store →</a><button class="mini-btn save-btn" type="button" data-save="${escape(d.id)}" aria-pressed="${saved ? 'true' : 'false'}">${saved ? '★ Saved' : '☆ Save'}</button><button class="mini-btn inspect-btn" type="button" data-inspect="${escape(d.id)}">Inspect</button></div>
 </article>`;

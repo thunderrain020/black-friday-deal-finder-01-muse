@@ -1,8 +1,9 @@
-/* PriceCheck Ledger V8 — forensic price-desk broadsheet: dark ink masthead,
+/* PriceCheck Ledger V9 — forensic price-desk broadsheet: dark ink masthead,
    double-ruled telemetry strip, newsprint canvas, stamp verdicts, shopper-first
-   6-tier cards with bold telemetry. No external loads. */
+   6-tier cards with bold telemetry, elevated ivory cards, real CTA buttons,
+   zero-ambiguity telemetry labels, 1-line mobile telemetry. No external loads. */
 [hidden]{display:none!important}
-:root{--paper:#FAF8F4;--newsprint:#F4EFE6;--news:#F5F1E8;--paperline:#DFD8CA;--cardline:#DDD6C7;--ink:#1C1917;--ink-dark:#141311;--ivory:#F5F1E8;--muted:#78716C;--line:#E7E0D6;--card:#FFFDF9;--low:#047857;--strong:#0369A1;--routine:#78716C;--inflated:#B91C1C;--accent:#B45309}
+:root{--paper:#FAF8F4;--newsprint:#F3EFE6;--news:#F5F1E8;--paperline:#DFD8CA;--cardline:#DED7C8;--ink:#1C1917;--ink-dark:#141311;--ivory:#F5F1E8;--muted:#78716C;--line:#E7E0D6;--card:#FFFDF8;--low:#047857;--strong:#0369A1;--routine:#78716C;--inflated:#B91C1C;--accent:#B45309}
 *{box-sizing:border-box}
 html{scrollbar-gutter:stable}
 body{margin:0;background:var(--newsprint);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -41,6 +42,13 @@ main{max-width:1280px;margin:0 auto;padding:0 16px 24px}
 .ledger-item b{font-size:14px;font-weight:800;color:var(--ink-dark);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
 .ledger-ok{color:var(--low);font-weight:800}
 .ledger-ok b{color:var(--low)}
+/* V9: the math result sits in its own pill, visually separated from the
+   deal counts — no reader can mistake a deal count for a test result. */
+.ledger-math{margin-left:8px;padding:2px 12px;border:1px solid var(--low);border-radius:20px;background:#ECFDF5}
+/* V9: the phone strip is one compact line (deals · stores · audit %),
+   shown only at phone widths in place of the 6-stat desktop strip. */
+.ledger-mobile{display:none;margin:0 -16px;padding:5px 16px;background:var(--news);border-top:3px double var(--ink);border-bottom:1px solid var(--paperline);font-size:12px;letter-spacing:.04em;color:var(--muted);white-space:nowrap}
+.ledger-mobile b{font-size:13px;font-weight:800;color:var(--ink-dark);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
 
 /* ---- layout: 240px rail + main ---- */
 .layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;align-items:start}
@@ -114,7 +122,9 @@ main{max-width:1280px;margin:0 auto;padding:0 16px 24px}
 /* ---- deal grid: 3 columns at 1280 ---- */
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .grid.list{grid-template-columns:1fr}
-.card{background:var(--card);border:1px solid var(--cardline);border-radius:6px;padding:5px 10px 6px;display:flex;flex-direction:column;gap:4px;min-width:0}
+/* V9: crisp elevated cards — warm ivory sheets with a soft shadow over the
+   newsprint page, so each deal pops instead of sitting flat. */
+.card{background:var(--card);border:1px solid var(--cardline);border-radius:10px;box-shadow:0 1px 3px rgba(20,19,17,0.05);padding:4px 10px 5px;display:flex;flex-direction:column;gap:3px;min-width:0}
 .card.inflated{border-color:#FECACA;background:#FFFBF9}
 .card-top{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
 /* Editorial stamp verdicts: crisp 1px border + tinted fill + tracked caps. */
@@ -151,10 +161,17 @@ main{max-width:1280px;margin:0 auto;padding:0 16px 24px}
 .xs-best{background:#ECFDF5;color:var(--low)}
 .xs-warn{background:#FEF2F2;color:var(--inflated)}
 .promo{margin:0;font-size:11.5px;font-weight:600;color:var(--accent)}
-.card-foot{margin-top:auto}
+.card-foot{margin-top:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.row-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .checked{font-size:11px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+/* V9: the honest "no code required" answer, on the card itself — subtle,
+   never invented (see noCodeTag in views.js). */
+.nocode-tag{font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 5px;white-space:nowrap}
 .card-actions{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding-top:4px}
-.store-link{font-size:12.5px;font-weight:700;white-space:nowrap}
+/* V9: View at Store is a real primary CTA — filled dark ink — with Save
+   and Inspect as bordered secondaries beside it. */
+.store-link{display:inline-block;background:var(--ink-dark);color:#FFFDF8;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:6px;white-space:nowrap}
+.store-link:hover{background:#262420;text-decoration:none}
 .mini-btn{padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:#FFF;font:inherit;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink);white-space:nowrap}
 .mini-btn:hover{background:#F5F0E8}
 .mini-btn[aria-pressed="true"]{background:var(--ink);color:#FFF;border-color:var(--ink)}
@@ -163,11 +180,11 @@ main{max-width:1280px;margin:0 auto;padding:0 16px 24px}
 .grid-more{margin:14px 0 4px;text-align:center}
 
 /* ---- list rows ---- */
-.row{background:var(--card);border:1px solid var(--cardline);border-radius:6px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) 210px auto;gap:14px;align-items:center}
+.row{background:var(--card);border:1px solid var(--cardline);border-radius:10px;box-shadow:0 1px 3px rgba(20,19,17,0.05);padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) 210px auto;gap:14px;align-items:center}
 .row.inflated{border-color:#FECACA;background:#FFFBF9}
 .row-main{min-width:0;display:flex;flex-direction:column;gap:4px}
 .row-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.row .evidence{min-height:0;-webkit-line-clamp:1}
+.row .evidence{min-height:0;-webkit-line-clamp:2}
 .row-price{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
 .row-actions{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 .row-actions .save-btn{margin-left:0}
@@ -220,6 +237,11 @@ main{max-width:1280px;margin:0 auto;padding:0 16px 24px}
 .insp-card h3{font-size:14px;margin-bottom:8px}
 .insp-price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0}
 .chart-wrap{width:100%;overflow:hidden}
+/* V9: legend for the "was" line and the street band — the authoritative
+   labels, so the chart itself never needs a crowded in-SVG caption. */
+.chart-legend{margin:6px 0 0;font-size:11.5px;color:#57534E;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.legend-swatch{display:inline-block;width:22px;height:0;border-top:2px dashed #B91C1C}
+.legend-street{height:8px;border:1px solid rgba(4,120,87,0.35);background:rgba(4,120,87,0.18)}
 .bar-row{display:grid;grid-template-columns:110px 1fr 64px;gap:8px;align-items:center;font-size:12.5px;margin:4px 0}
 .bar-track{height:16px;background:#F5F0E8;border-radius:4px;overflow:hidden}
 .bar-fill{height:100%;border-radius:4px}
@@ -277,4 +299,18 @@ main{max-width:1280px;margin:0 auto;padding:0 16px 24px}
   .stat-cards{grid-template-columns:repeat(2,1fr)}
   .calc-grid{grid-template-columns:1fr 1fr}
   .insp-grid .calc-grid{grid-template-columns:1fr 1fr}
+}
+
+/* ---- phone widths: unclipped search row + 1-line telemetry (V9) ---- */
+@media (max-width:640px){
+  /* The search input gets its own full-width row directly under the
+     masthead bar, so the placeholder "Search deals, brands, or stores…"
+     fits completely at 390px with zero clipping. */
+  .search-box{flex:1 1 100%;max-width:none;order:2}
+  .search-box input{height:34px;font-size:13.5px}
+  /* The 6-stat strip becomes one compact line: deals · stores · audit %.
+     The 3 dense wrapped lines it used to take are gone, which pays for
+     the search row above — the first two cards stay above the fold. */
+  .ledger-strip{display:none}
+  .ledger-mobile{display:block;margin:0 -10px;padding:5px 10px}
 }

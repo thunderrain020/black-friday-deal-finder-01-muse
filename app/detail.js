@@ -25,15 +25,35 @@ function historyChart(d) {
     return `<circle cx="${x(i).toFixed(1)}" cy="${y(p.price).toFixed(1)}" r="4" fill="#0369A1"/><text x="${lx.toFixed(1)}" y="${y(p.price) - 9}" text-anchor="${anchor}" font-size="11" fill="#1C1917" font-weight="700">${usd(p.price)}</text><text x="${lx.toFixed(1)}" y="${ht - 6}" text-anchor="${anchor}" font-size="10.5" fill="#78716C">${escape(p.label)}</text>`;
   }).join('');
   const saleY = y(d.sale);
+  // V9: the fake anchor vs the real street, visible in half a second.
+  // A dashed crimson line at the store's "was" price, and a shaded band
+  // across the real street range — the min/max of the deal's own dated
+  // history points. For the XM5 Amazon deal that band is $186.12–$199.99
+  // against a $399.99 "was": the street cluster sits far below the anchor.
+  // Both are computed from this deal's numbers, never hardcoded. The band
+  // label and the "was" label live in the legend row below the chart, so
+  // they can never collide with a point label inside the SVG; the in-chart
+  // "was" label sits right-aligned, below the line when the line is near
+  // the top, above it otherwise.
+  const streetLo = Math.min(...pts.map((p) => p.price));
+  const streetHi = Math.max(...pts.map((p) => p.price));
+  const bandTop = y(streetHi);
+  const bandBot = y(streetLo);
+  const wasY = y(d.usual);
+  const wasLabelY = wasY < ht - 24 ? wasY + 13 : wasY - 5;
   // The dashed line marks the sale price, but its label lives in the chart
   // header as a pill — never in the left gutter, where it collided with the
   // low Y-axis tick ("Sale $199.99" over "$186.12").
   return `<div class="chart-wrap"><svg viewBox="0 0 ${w} ${ht}" width="100%" role="img" aria-label="Price history chart for ${escape(d.name)}">
+  <rect x="${padL}" y="${bandTop.toFixed(1)}" width="${w - padL - padR}" height="${Math.max(2, bandBot - bandTop).toFixed(1)}" fill="rgba(4,120,87,0.10)"/>
+  <line x1="${padL}" y1="${wasY.toFixed(1)}" x2="${w - padR}" y2="${wasY.toFixed(1)}" stroke="#B91C1C" stroke-dasharray="6 4" stroke-width="1.5"/>
+  <text x="${w - padR}" y="${wasLabelY.toFixed(1)}" text-anchor="end" font-size="11" fill="#B91C1C" font-weight="700">${usd(d.usual)} Store "was"</text>
   <line x1="${padL}" y1="${saleY}" x2="${w - padR}" y2="${saleY}" stroke="#047857" stroke-dasharray="5 4" stroke-width="1.5"/>
   <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" font-size="11" fill="#78716C">${usd(hi)}</text>
   <text x="${padL - 6}" y="${ht - padB + 4}" text-anchor="end" font-size="11" fill="#78716C">${usd(lo)}</text>
   <path d="${line}" fill="none" stroke="#0369A1" stroke-width="2"/>
-  ${dots}</svg></div>`;
+  ${dots}</svg>
+  <p class="chart-legend"><span class="legend-swatch legend-was"></span>${usd(d.usual)} Store "was" — dashed crimson <span class="legend-swatch legend-street"></span>Real street range ${usd(streetLo)}–${usd(streetHi)}</p></div>`;
 }
 
 function honestBars(d) {
