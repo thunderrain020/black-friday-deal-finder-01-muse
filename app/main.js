@@ -3,7 +3,7 @@
 // and audit/shortlist views load later, only when opened, through import().
 
 import { deals } from './data/deals.js';
-import { cardHtml, rowHtml, dealScore, moneySaved, pctOff, usd, checkedLabel, escape } from './views.js';
+import { cardHtml, rowHtml, dealScore, moneySaved, pctOff, usd, checkedLabel, escape, verdictPill } from './views.js';
 
 const $ = (sel) => document.querySelector(sel);
 const grid = $('#grid');
@@ -82,12 +82,12 @@ function renderKpi() {
   const traps = deals.filter((d) => d.v === 'Routine Sale' || d.v === 'Inflated List').length;
   const mathPass = deals.filter((d) => pctOff(d) === d.pct && moneySaved(d) === d.save).length;
   kpiStrip.innerHTML = `
-    <div class="kpi"><div class="kpi-num">${deals.length}</div><div class="kpi-label">Deals checked</div></div>
+    <div class="kpi"><div class="kpi-num">${deals.length}</div><div class="kpi-label">Verified Deals</div></div>
     <div class="kpi"><div class="kpi-num">${stores}</div><div class="kpi-label">Stores</div></div>
-    <div class="kpi"><div class="kpi-num">${lows}</div><div class="kpi-label">All-time / 90-day lows</div></div>
-    <div class="kpi"><div class="kpi-num">${xs}</div><div class="kpi-label">Cross-store matchups</div></div>
-    <div class="kpi"><div class="kpi-num">${traps}</div><div class="kpi-label">Traps flagged</div></div>
-    <div class="kpi kpi-ok"><div class="kpi-num">${mathPass}/${deals.length} PASS ✓</div><div class="kpi-label">Math audit</div></div>`;
+    <div class="kpi"><div class="kpi-num">${lows}</div><div class="kpi-label">True Lows</div></div>
+    <div class="kpi"><div class="kpi-num">${xs}</div><div class="kpi-label">Cross-Store</div></div>
+    <div class="kpi"><div class="kpi-num">${traps}</div><div class="kpi-label">Price Traps</div></div>
+    <div class="kpi kpi-ok"><div class="kpi-num">${mathPass}/${deals.length} PASS ✓</div><div class="kpi-label">Math Audit</div></div>`;
 }
 
 // ---- facet rail with live counts ---------------------------------------------
@@ -132,33 +132,35 @@ function normName(name) {
 }
 
 function renderSpotlight() {
-  const items = [];
-  const seen = new Set();
-  // Same product listed at 2+ stores as separate rows.
-  const groups = new Map();
+  // One matchup per product: the anchor deal's own store must be the cheapest
+  // of its checked prices, so the row's verdict pill describes the cheapest
+  // price it shows. Ranked by the gap to the next-cheapest store.
+  const byName = new Map();
   for (const d of deals) {
-    const k = normName(d.name);
-    if (!groups.has(k)) groups.set(k, []);
-    groups.get(k).push(d);
+    if (!d.xs || !d.xs.length) continue;
+    const all = [[d.store, d.sale], ...d.xs].sort((a, b) => a[1] - b[1]);
+    if (all[0][0] !== d.store) continue;
+    const gap = Number((all[1][1] - all[0][1]).toFixed(2));
+    const key = normName(d.name);
+    const row = { d, best: all[0], next: all[1], gap, stores: all.length, score: dealScore(d) };
+    const prev = byName.get(key);
+    if (!prev || gap > prev.gap || (gap === prev.gap && row.score > prev.score)) byName.set(key, row);
   }
-  const multi = [...groups.values()]
-    .filter((g) => new Set(g.map((d) => d.store)).size > 1)
-    .map((g) => g.slice().sort((a, b) => a.sale - b.sale))
-    .sort((a, b) => dealScore(b[0]) - dealScore(a[0]));
-  for (const g of multi.slice(0, 3)) {
-    const best = g[0];
-    items.push(`<span><b>${escape(best.name)}</b> — <span class="win">${escape(best.store)} ${usd(best.sale)}</span> beats ${escape(g[1].store)} ${usd(g[1].sale)}</span>`);
-    seen.add(best.id);
-  }
-  // Deals with explicit cross-store prices.
-  const xsDeals = [...deals].filter((d) => d.xs && d.xs.length && !seen.has(d.id)).sort((a, b) => dealScore(b) - dealScore(a));
-  for (const d of xsDeals) {
-    if (items.length >= 3) break;
-    const all = [[d.store, d.sale], ...d.xs];
-    const best = all.reduce((a, b) => (b[1] < a[1] ? b : a));
-    items.push(`<span><b>${escape(d.name)}</b> — <span class="win">${escape(best[0])} ${usd(best[1])}</span> lowest of ${all.length} stores</span>`);
-  }
-  spotlight.innerHTML = `<h2>Cross-store check</h2><div class="spot-items">${items.join('')}</div>`;
+  const rows = [...byName.values()]
+    .sort((a, b) => b.gap - a.gap || b.score - a.score || a.d.name.localeCompare(b.d.name))
+    .slice(0, 3);
+  const xsCount = deals.filter((d) => d.xs && d.xs.length).length;
+  const body = rows.map(({ d, best, next, gap, stores }) => `
+    <tr>
+      <td class="xs-prod"><a href="#/deal/${escape(d.id)}" title="${escape(d.name)}">${escape(d.name)}</a></td>
+      <td><span class="best-tag">${escape(best[0])}</span> <b>${usd(best[1])}</b></td>
+      <td>${escape(next[0])} ${usd(next[1])}${stores > 2 ? ` <span class="muted">+${stores - 2} more</span>` : ''}</td>
+      <td class="num"><b>Save ${usd(gap)}</b></td>
+      <td>${verdictPill(d.v)}</td>
+    </tr>`).join('');
+  spotlight.innerHTML = `
+    <div class="xs-strip-head"><h2>Store vs Store — cheapest checked price</h2><a class="xs-strip-more" href="#/compare">See all ${xsCount} matchups →</a></div>
+    <table class="xs-strip-table"><thead><tr><th>Product</th><th>Cheapest store</th><th>Next store</th><th class="num">Gap / Save</th><th>Verdict</th></tr></thead><tbody>${body}</tbody></table>`;
 }
 
 // ---- grid + chips --------------------------------------------------------------
@@ -206,6 +208,8 @@ function clearFilters() {
   state.minDisc = 0;
   state.bracket = '';
   state.mode = '';
+  state.sort = 'score';
+  $('#sort').value = 'score';
   $('#search').value = '';
   document.querySelectorAll('#rail input[type="checkbox"]').forEach((c) => { c.checked = false; });
   document.querySelector('input[name="mindisc"][value="0"]').checked = true;

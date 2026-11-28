@@ -1,7 +1,8 @@
 // Shared rendering helpers for PriceCheck Ledger V2: money, verdicts, deal scores,
 // cards, sparklines and cross-store chips. Every value that reaches the page is
 // escaped here. Deal fields (see app/data/deals.js): id, name, spec, store, cat,
-// sale, usual, pct, save, url, src, srcUrl, at, v, ev, xs?, h?, promo?
+// sale, usual, pct, save, url, src, srcUrl, at, v, ev, xs?, h?, promo?, cond?
+// promo/cond are only ever set where a source states the code or condition.
 
 export const escape = (s) =>
   String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -92,9 +93,32 @@ export function crossStoreChip(d) {
   return `<span class="xs-chip xs-warn">⚠ ${usd(best[1])} at ${escape(best[0])} — ${usd(d.sale - best[1])} cheaper there</span>`;
 }
 
+// Street-price honesty line, straight from the deal's own verified history
+// points: the median and low of the dated points (same median the inspector
+// shows as "Dated median"). Where no points were tracked, say so — never
+// invent a history.
+export function historyLine(d) {
+  if (d.h && d.h.length >= 2) {
+    const prices = d.h.map((p) => Number(p[1])).sort((a, b) => a - b);
+    const median = prices[Math.floor(prices.length / 2)];
+    return `<p class="hist-line">90d median ${usd(median)} · 90d low ${usd(prices[0])}</p>`;
+  }
+  if (d.h && d.h.length === 1) {
+    return `<p class="hist-line">Tracked: ${escape(d.h[0][0])} ${usd(d.h[0][1])}</p>`;
+  }
+  return `<p class="hist-line hist-none">Checked live · no 90d history tracked</p>`;
+}
+
+// Condition / promo-code badges — only where a source states the code or
+// condition (d.promo / d.cond); nothing is shown otherwise.
+export function condBadges(d) {
+  const badges = [...(d.promo ? [d.promo] : []), ...(d.cond ? [d.cond] : [])]
+    .map((b) => `<span class="cond-badge">${escape(b)}</span>`).join(' ');
+  return badges ? `<p class="cond-line">${badges}</p>` : '';
+}
+
 export function cardHtml(d, saved) {
   const save = moneySaved(d);
-  const promo = d.promo ? `<p class="promo">Promo: ${escape(d.promo)}</p>` : '';
   const spark = sparkline(d.h);
   const xs = crossStoreChip(d);
   return `<article class="card ${VERDICT_CLASS[d.v] ?? 'routine'}" data-id="${escape(d.id)}">
@@ -103,8 +127,9 @@ export function cardHtml(d, saved) {
   <p class="spec">${escape(d.spec)}</p>
   <div class="price-row"><span class="sale">${usd(d.sale)}</span><s class="usual">${usd(d.usual)}</s><span class="pct-pill">−${pctOff(d)}%</span><span class="save-amt">Save ${usd(Math.max(save, 0))}</span></div>
   <div class="ev-row"><p class="evidence">${escape(d.ev)}</p>${spark}</div>
+  ${historyLine(d)}
   ${xs ? `<p class="xs-line">${xs}</p>` : ''}
-  ${promo}
+  ${condBadges(d)}
   <div class="card-foot"><span class="checked">Checked ${checkedLabel(d.at)} · <a href="${escape(d.srcUrl)}" rel="noopener">${escape(d.src)}</a></span></div>
   <div class="card-actions"><a class="store-link" href="${escape(d.url)}" rel="noopener">View at Store →</a><button class="mini-btn save-btn" type="button" data-save="${escape(d.id)}" aria-pressed="${saved ? 'true' : 'false'}">${saved ? '★ Saved' : '☆ Save'}</button><button class="mini-btn inspect-btn" type="button" data-inspect="${escape(d.id)}">Inspect</button></div>
 </article>`;
@@ -117,6 +142,8 @@ export function rowHtml(d, saved) {
   <h3><a href="${escape(d.url)}" rel="noopener">${escape(d.name)}</a></h3>
   <p class="spec">${escape(d.spec)}</p>
   <p class="evidence">${escape(d.ev)}</p>
+  ${historyLine(d)}
+  ${condBadges(d)}
   <span class="checked">Checked ${checkedLabel(d.at)} · <a href="${escape(d.srcUrl)}" rel="noopener">${escape(d.src)}</a></span></div>
   <div class="row-price"><span class="sale">${usd(d.sale)}</span><s class="usual">${usd(d.usual)}</s><span class="pct-pill">−${pctOff(d)}%</span><span class="save-amt">Save ${usd(Math.max(save, 0))}</span>${crossStoreChip(d)}</div>
   <div class="row-actions"><a class="store-link" href="${escape(d.url)}" rel="noopener">View at Store →</a><button class="mini-btn save-btn" type="button" data-save="${escape(d.id)}" aria-pressed="${saved ? 'true' : 'false'}">${saved ? '★ Saved' : '☆ Save'}</button><button class="mini-btn inspect-btn" type="button" data-inspect="${escape(d.id)}">Inspect</button></div>

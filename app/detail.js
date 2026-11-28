@@ -25,9 +25,11 @@ function historyChart(d) {
     return `<circle cx="${x(i).toFixed(1)}" cy="${y(p.price).toFixed(1)}" r="4" fill="#0369A1"/><text x="${lx.toFixed(1)}" y="${y(p.price) - 9}" text-anchor="${anchor}" font-size="11" fill="#1C1917" font-weight="700">${usd(p.price)}</text><text x="${lx.toFixed(1)}" y="${ht - 6}" text-anchor="${anchor}" font-size="10.5" fill="#78716C">${escape(p.label)}</text>`;
   }).join('');
   const saleY = y(d.sale);
+  // The dashed line marks the sale price, but its label lives in the chart
+  // header as a pill — never in the left gutter, where it collided with the
+  // low Y-axis tick ("Sale $199.99" over "$186.12").
   return `<div class="chart-wrap"><svg viewBox="0 0 ${w} ${ht}" width="100%" role="img" aria-label="Price history chart for ${escape(d.name)}">
   <line x1="${padL}" y1="${saleY}" x2="${w - padR}" y2="${saleY}" stroke="#047857" stroke-dasharray="5 4" stroke-width="1.5"/>
-  <text x="${padL - 6}" y="${saleY + 4}" text-anchor="end" font-size="11" fill="#047857" font-weight="700">Sale ${usd(d.sale)}</text>
   <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" font-size="11" fill="#78716C">${usd(hi)}</text>
   <text x="${padL - 6}" y="${ht - padB + 4}" text-anchor="end" font-size="11" fill="#78716C">${usd(lo)}</text>
   <path d="${line}" fill="none" stroke="#0369A1" stroke-width="2"/>
@@ -89,7 +91,7 @@ export function renderDetail(container, deals, id, watchlist) {
     </div>
     <div class="insp-grid">
       <div class="insp-card" style="margin-bottom:10px">
-        <h3>90-day price history — real points only</h3>
+        <h3>90-day price history — real points only <span class="sale-pill">Sale ${usd(d.sale)} · Now</span></h3>
         ${historyChart(d)}
       </div>
       <div class="insp-trio">

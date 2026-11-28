@@ -26,9 +26,15 @@ A Black Friday & Cyber Monday deal finder for
   Strong Price / Routine Sale / Inflated List) plus Real Bargains Only and Only Traps
   toggles, category and store facets with live counts, minimum discount (10%+/25%+/40%+/50%+),
   price brackets, removable filter chips, and five sort orders. Grid and List views.
-- **Cross-store price check**: 79 matchups. The spotlight strip and every card's chip
-  compare the same product across stores wherever we found it twice; the Store vs Store
-  view (`#/compare`) puts any two stores head to head with a winner per product.
+- **Cross-store price check**: 79 matchups. A compact 3-row Store vs Store table sits
+  right above the grid — cheapest store, next store, gap saved, verdict, and a link to
+  all 79 matchups — and every card's chip compares the same product across stores
+  wherever we found it twice; the Store vs Store view (`#/compare`) puts any two
+  stores head to head with a winner per product. Every card also carries its street-price
+  honesty line: the 90-day median and low from its real dated history points, or an
+  honest “Checked live · no 90d history tracked” where no history was found. Promo
+  codes and conditions (e.g. `Code: BFRIDAY`, color-specific, membership required)
+  appear as badges only where a source states them.
 - **Price Traps view** (`#/traps`): all Routine Sale and Inflated List deals, worst
   fake discounts first.
 - **Deal Price-Truth Inspector** (`#/deal/<id>`): 90-day history chart drawn only from
@@ -63,8 +69,8 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 app/
   index.html        page shell: sticky header, KPI strip, facet rail, grid
   styles.css        warm-paper design, verdict badges, dense cards, phone layout
-  main.js           state, filters, chips, sorting, shortlist, CSV/JSON, routing, spotlight
-  views.js          cards, rows, verdicts, deal score, sparklines, cross-store chips
+  main.js           state, filters, chips, sorting, shortlist, CSV/JSON, routing, cross-store table
+  views.js          cards, rows, verdicts, deal score, sparklines, cross-store chips, history lines, condition badges
   compare.js        lazy: Store vs Store head-to-head (#/compare)
   detail.js         lazy: Deal Price-Truth Inspector (#/deal/<id>)
   audit.js          lazy: audit log + shortlist (#/audit, #/shortlist)
