@@ -47,15 +47,21 @@ public API / store feed on **Nov 28, 2026**.
   filter (zeros muted), minimum discount (10%+/25%+/40%+/50%+),
   price brackets, removable filter chips, and five sort orders. Grid and List views.
 - **Cross-store price check**: 714 matchups. A compact 3-row Store vs Store table sits
-  right above the grid — cheapest store, next store, gap saved, verdict, and a link to
-  all 714 matchups — and every card's chip compares the same product across stores
-  wherever we found it twice; the Store vs Store view (`#/compare`) puts any two
-  stores head to head with a winner per product. Every card also carries its street-price
+  right above the grid — ranked by gap among curated flagship matchups, so it leads
+  with recognizable bargains (Yale Assure Lock 2 Save $55, Garmin Dash Cam Mini 3
+  Save $50.02, Dyson V12 Save $50) — cheapest store, next store, gap saved, verdict,
+  and a link to all 714 matchups. Every card with two or more tracked stores carries
+  an inline multi-store pill row listing each store's price right on the card
+  (e.g. `★ Best Buy $169.99 · Amazon $199.99 (+$30)`); the Store vs Store view
+  (`#/compare`) puts any two stores head to head with a winner per product. Every card also carries its street-price
   honesty line: a mini 90-day sparkline with the 90-day median and low from its real
   dated history points (248 deals carry 2+ points, including all of the top 10 by Deal Score), or the
   real verification fact — “Cross-checked at N stores” or “Verified live · <Source>” —
   where no 90-day history was found; the honest “No 90d history tracked” note lives
-  inside the Deal Price-Truth Inspector. Promo
+  inside the Deal Price-Truth Inspector. On Inflated List and Routine Sale cards whose
+  listed discount overstates the real cut, a one-line honesty callout shows the true
+  cut against the 90-day median (e.g. `True cut vs 90d median $147.99: −22% (not 28% off)`),
+  computed from the deal's own history points — never shown where no median exists. Promo
   codes and conditions (e.g. `Code: BFRIDAY`, color-specific, membership required)
   appear as badges only where a source states them.
 - **Price Traps view** (`#/traps`): all Routine Sale and Inflated List deals, worst

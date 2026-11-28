@@ -138,6 +138,12 @@ function renderRail() {
 }
 
 // ---- cross-store spotlight strip ---------------------------------------------
+// The strip shows recognizable flagship bargains, not feed game keys: only
+// curated (non-feed) deals rank here, by the gap to the next-cheapest
+// store. That keeps an obscure $3.48 key off the top row — the three biggest
+// real flagship gaps lead (Yale $55, Garmin $50.02, Dyson $50 at V6 time).
+// The "See all N matchups" count still covers every matchup, feed ones
+// included, since the Compare view lists them all.
 function normName(name) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
 }
@@ -148,6 +154,7 @@ function renderSpotlight() {
   // price it shows. Ranked by the gap to the next-cheapest store.
   const byName = new Map();
   for (const d of deals) {
+    if (d.feed) continue;
     if (!d.xs || !d.xs.length) continue;
     const all = [[d.store, d.sale], ...d.xs].sort((a, b) => a[1] - b[1]);
     if (all[0][0] !== d.store) continue;

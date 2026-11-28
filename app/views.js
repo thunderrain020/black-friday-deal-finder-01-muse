@@ -96,16 +96,45 @@ export function sparkline(h) {
   return `<svg class="spark spark-${trend}" width="${w}" height="${ht}" viewBox="0 0 ${w} ${ht}" aria-hidden="true"><path d="${line}" fill="none" stroke-width="1.8"/><circle cx="${xs[xs.length - 1].toFixed(1)}" cy="${ys[ys.length - 1].toFixed(1)}" r="2.6"/></svg>`;
 }
 
-// Inline cross-store chip: cheapest store wins, or a warning when another store is cheaper.
-export function crossStoreChip(d) {
+// Inline multi-store pill row: every checked store's price on the card, in
+// price order, star on the cheapest. The (+$X) is the saving against the
+// next-cheapest store when this card IS the cheapest, or what you overpay
+// here when it is not. With 3+ stores only the cheapest two prices show
+// plus "+N more", so the row stays one line and the 6-card fold survives;
+// the inspector's cross-store table lists every store.
+export function crossStorePills(d) {
   if (!d.xs || !d.xs.length) return '';
-  const all = [[d.store, d.sale], ...d.xs];
-  const best = all.reduce((a, b) => (b[1] < a[1] ? b : a));
-  if (best[0] === d.store) {
-    const next = all.filter((p) => p[0] !== d.store).sort((a, b) => a[1] - b[1])[0];
-    return `<span class="xs-chip xs-best">✓ Lowest of ${all.length} stores${next ? ` · next ${usd(next[1])}` : ''}</span>`;
-  }
-  return `<span class="xs-chip xs-warn">⚠ ${usd(best[1])} at ${escape(best[0])} — ${usd(d.sale - best[1])} cheaper there</span>`;
+  const all = [[d.store, d.sale], ...d.xs].sort((a, b) => a[1] - b[1]);
+  const cheapest = all[0];
+  const mine = all.find((p) => p[0] === d.store);
+  const isBest = mine[1] === cheapest[1];
+  const gap = isBest
+    ? (all[1] ? Number((all[1][1] - cheapest[1]).toFixed(2)) : 0)
+    : Number((mine[1] - cheapest[1]).toFixed(2));
+  const shown = isBest ? all.slice(0, 2) : [cheapest, mine];
+  const parts = shown.map(([s, p]) => `${escape(s)} ${usd(p)}`).join(' · ');
+  const more = all.length > 2 ? ` · +${all.length - 2} more` : '';
+  const gapText = gap === 0 ? '(tied)' : `(+${usd(gap)})`;
+  const mark = isBest ? '★' : '⚠';
+  const cls = isBest ? 'xs-best' : 'xs-warn';
+  return `<span class="xs-chip ${cls}">${mark} ${parts} ${gapText}${more}</span>`;
+}
+
+// True discount vs the 90-day street median, computed from the deal's own
+// dated history points — shown only on Inflated List / Routine Sale cards
+// where the listed discount overstates the real cut. The median is the same
+// one historyLine shows. Never shown where no median exists, and never shown
+// when the listed discount is already honest (true cut >= listed cut).
+export function trueCutLine(d) {
+  if (d.v !== 'Inflated List' && d.v !== 'Routine Sale') return '';
+  if (!d.h || d.h.length < 2) return '';
+  const prices = d.h.map((p) => Number(p[1])).sort((a, b) => a - b);
+  const median = prices[Math.floor(prices.length / 2)];
+  const trueCut = Math.round((1 - d.sale / median) * 100);
+  const listed = pctOff(d);
+  if (trueCut >= listed) return '';
+  const cutText = trueCut < 0 ? `−${-trueCut}%` : `${trueCut}%`;
+  return `<p class="true-cut-line">True cut vs 90d median ${usd(median)}: ${cutText} (not ${listed}% off)</p>`;
 }
 
 // Street-price honesty line, straight from the deal's own verified history
@@ -141,7 +170,7 @@ export function condBadges(d) {
 export function cardHtml(d, saved) {
   const save = moneySaved(d);
   const spark = sparkline(d.h);
-  const xs = crossStoreChip(d);
+  const xs = crossStorePills(d);
   return `<article class="card ${VERDICT_CLASS[d.v] ?? 'routine'}" data-id="${escape(d.id)}">
   <div class="card-top">${verdictPill(d.v)}${scoreBadge(d)}<span class="store-badge">${escape(d.store)}</span></div>
   <h3><a href="${escape(d.url)}" rel="noopener">${escape(d.name)}</a></h3>
@@ -149,6 +178,7 @@ export function cardHtml(d, saved) {
   <div class="price-row"><span class="sale">${usd(d.sale)}</span><s class="usual">${usdWas(d.usual, d.sale)}</s><span class="pct-pill">−${pctOff(d)}%</span><span class="save-amt">Save ${usd(Math.max(save, 0))}</span></div>
   <div class="ev-row"><p class="evidence">${escape(d.ev)}</p>${spark}</div>
   ${historyLine(d)}
+  ${trueCutLine(d)}
   ${xs ? `<p class="xs-line">${xs}</p>` : ''}
   ${condBadges(d)}
   <div class="card-foot"><span class="checked">Checked ${checkedLabel(d.at)} · <a href="${escape(d.srcUrl)}" rel="noopener">${escape(d.src)}</a></span></div>
@@ -164,10 +194,11 @@ export function rowHtml(d, saved) {
   <p class="spec">${escape(d.spec)}</p>
   <p class="evidence">${escape(d.ev)}</p>
   ${historyLine(d)}
+  ${trueCutLine(d)}
   <p class="math-proof">(${usdWas(d.usual, d.sale)} − ${usd(d.sale)}) ÷ ${usdWas(d.usual, d.sale)} = ${pctOff(d)}% off · Save ${usd(Math.max(save, 0))}</p>
   ${condBadges(d)}
   <span class="checked">Checked ${checkedLabel(d.at)} · <a href="${escape(d.srcUrl)}" rel="noopener">${escape(d.src)}</a></span></div>
-  <div class="row-price"><span class="sale">${usd(d.sale)}</span><s class="usual">${usdWas(d.usual, d.sale)}</s><span class="pct-pill">−${pctOff(d)}%</span><span class="save-amt">Save ${usd(Math.max(save, 0))}</span>${crossStoreChip(d)}</div>
+  <div class="row-price"><span class="sale">${usd(d.sale)}</span><s class="usual">${usdWas(d.usual, d.sale)}</s><span class="pct-pill">−${pctOff(d)}%</span><span class="save-amt">Save ${usd(Math.max(save, 0))}</span>${crossStorePills(d)}</div>
   <div class="row-actions"><a class="store-link" href="${escape(d.url)}" rel="noopener">View at Store →</a><button class="mini-btn save-btn" type="button" data-save="${escape(d.id)}" aria-pressed="${saved ? 'true' : 'false'}">${saved ? '★ Saved' : '☆ Save'}</button><button class="mini-btn inspect-btn" type="button" data-inspect="${escape(d.id)}">Inspect</button></div>
 </article>`;
 }
