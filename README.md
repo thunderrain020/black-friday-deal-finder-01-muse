@@ -6,34 +6,53 @@
 
 A Black Friday & Cyber Monday deal finder for
 [make.fun's `black-friday-deal-finder-01` bounty](https://make.fun/bounty/black-friday-deal-finder-01)
-— every deal on it was found and price-checked by hand on **Nov 28, 2026**.
+— every deal on it was found and price-checked by hand or fetched live from a
+public API / store feed on **Nov 28, 2026**.
 
 ## What it is
 
-- **Real, checked deals only.** 203 deals across 26 stores and 11 categories. Each card
-  shows the product, its store, a link to the product at that store (or, where Amazon
-  blocked direct reads, the named deal source that showed the price), the sale price,
-  the usual price, the exact discount, the time the price was checked, and the source
-  that showed the price. No invented prices, ever.
-- **An honest verdict on every deal** — New Low (44), Strong Price (117), Routine Sale
-  (28), or Inflated List (14) — with one line of evidence (price history, a 90-day
+- **Real, checked deals only.** 1,905 deals across 50 stores and 11 categories:
+  203 curated flagship deals (hardware, tech, TVs, gaming, home) checked by hand,
+  plus 1,702 more fetched live on Nov 28 — 1,078 PC game deals from the CheapShark
+  public API (with each title's real cheapest-ever price and date) and 624 deals
+  from public Shopify `/products.json` feeds (Wyze, JLab, Satechi, Brooklinen,
+  Ugmonk, Keychron, Peak Design, Native Union, Orbitkey, Woolnut, Tomtoc, Stanley).
+  Each card shows the product, its store, a link to the product at that store (or,
+  where Amazon blocked direct reads, the named deal source that showed the price),
+  the sale price, the usual price, the exact discount, the time the price was
+  checked, and the source that showed the price. No invented prices, ever.
+- **An honest verdict on every deal** — New Low (83), Strong Price (1,245), Routine Sale
+  (563), or Inflated List (14) — with one line of evidence (price history, a 90-day
   average, or a cross-store comparison). Routine and inflated sales are listed on
   purpose: a finder that only ever says “great deal” is not checking anything.
+  Store-wide catalog markdowns are tagged honestly (“Store-wide sale: N% of
+  <Store>'s catalog is marked down — this is the event price, not a rare cut”).
 - **Deal Score 0–100 on every card**, from verdict + depth of cut + dollars saved.
   Traps are capped low on purpose: an Inflated List can never score above 35, a
-  Routine Sale never above 55, however big its crossed-out “was” looks.
+  Routine Sale never above 55, however big its crossed-out “was” looks. Feed deals
+  (CheapShark / Shopify) are capped at 79 — they lack verified 90-day street
+  evidence, so they sit below the curated flagships and the top of the grid stays
+  curated.
+- **Editorial ledger identity**: instead of generic KPI boxes, a single-line
+  typographic ledger strip reads the real totals — deals, stores, true lows,
+  cross-store matchups, price traps, and the math-audit result — separated by
+  hairline rules. Prices are tabular monospace with a warm highlighter wash on the
+  winning sale price; the struck-through “was” price carries matching `.00`
+  decimals whenever the sale price has cents, so `$398.00` can never be misread
+  next to `$169.99`. The grid renders the first 240 rows with a “Show all N deals”
+  button, so the full 1,905-deal catalog never stalls the page.
 - **Search and facet filters that work**: live search, verdict checkboxes (New Low /
   Strong Price / Routine Sale / Inflated List) plus Real Bargains Only and Only Traps
   toggles, category and store facets with counts that update live as you search and
   filter (zeros muted), minimum discount (10%+/25%+/40%+/50%+),
   price brackets, removable filter chips, and five sort orders. Grid and List views.
-- **Cross-store price check**: 79 matchups. A compact 3-row Store vs Store table sits
+- **Cross-store price check**: 714 matchups. A compact 3-row Store vs Store table sits
   right above the grid — cheapest store, next store, gap saved, verdict, and a link to
-  all 79 matchups — and every card's chip compares the same product across stores
+  all 714 matchups — and every card's chip compares the same product across stores
   wherever we found it twice; the Store vs Store view (`#/compare`) puts any two
   stores head to head with a winner per product. Every card also carries its street-price
   honesty line: a mini 90-day sparkline with the 90-day median and low from its real
-  dated history points (56 deals, including all of the top 10 by Deal Score), or the
+  dated history points (248 deals carry 2+ points, including all of the top 10 by Deal Score), or the
   real verification fact — “Cross-checked at N stores” or “Verified live · <Source>” —
   where no 90-day history was found; the honest “No 90d history tracked” note lives
   inside the Deal Price-Truth Inspector. Promo
@@ -42,16 +61,21 @@ A Black Friday & Cyber Monday deal finder for
 - **Price Traps view** (`#/traps`): all Routine Sale and Inflated List deals, worst
   fake discounts first.
 - **Deal Price-Truth Inspector** (`#/deal/<id>`): 90-day history chart drawn only from
-  real dated points, honest-price vs store-“was” bars, an out-the-door net price
-  calculator (coupon $ / cashback % / tax % / shipping $), the Why-It-Scores breakdown,
-  and the cross-store table — plus shortlist export and the math audit summary.
+  real dated points, honest-price vs store-“was” bars, the explicit arithmetic proof
+  line — e.g. `($398.00 − $169.99) ÷ $398.00 = 57% off · Save $228.01` — computed
+  from the deal's own numbers, a “Skip here” callout when another store is cheaper,
+  an out-the-door net price calculator (coupon $ / cashback % / tax % / shipping $),
+  the Why-It-Scores breakdown, and the cross-store table — plus shortlist export
+  and the math audit summary.
 - **Audit Log** (`#/audit`): every deal re-checked — discount and dollars saved
-  recomputed from its two prices with a PASS mark, plus store breakdown and CSV/JSON
-  export of all deals.
+  recomputed from its two prices with a PASS mark (1,905/1,905 PASS), plus store
+  breakdown and CSV/JSON export of all deals.
 - **Shortlist**: save deals on your device and export them as CSV or JSON.
 - **Fast and tiny**: zero frameworks, no build step, no external loads of any kind.
-  First load is `index.html` + one stylesheet + two small modules and the data file;
-  compare, inspector and audit views load later via `import()`.
+  First load is `index.html` + one stylesheet + two small modules and the curated
+  data file; the 1,702 expanded deals load after first paint via `import()` and
+  never count toward first-load size. Compare, inspector and audit views load
+  later via `import()`.
 
 ## Run it
 
@@ -71,14 +95,15 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 ```
 app/
-  index.html        page shell: sticky header, KPI strip, facet rail, grid
+  index.html        page shell: sticky header, ledger strip, facet rail, grid
   styles.css        warm-paper design, verdict badges, dense cards, phone layout
   main.js           state, filters, chips, sorting, shortlist, CSV/JSON, routing, cross-store table
   views.js          cards, rows, verdicts, deal score, sparklines, cross-store chips, history lines, condition badges
   compare.js        lazy: Store vs Store head-to-head (#/compare)
   detail.js         lazy: Deal Price-Truth Inspector (#/deal/<id>)
   audit.js          lazy: audit log + shortlist (#/audit, #/shortlist)
-  data/deals.js     the verified deals (checked Nov 28, 2026)
+  data/deals.js     the 203 verified curated deals (checked Nov 28, 2026)
+  data/more.js      the 1,702 expanded deals: 1,078 CheapShark API + 624 Shopify feeds (Nov 28, 2026)
 main.ts             hands the site in: copies app/ + screenshots/, writes dossier.json
 vendor/makefun-frontend.ts   the kit's copy, unchanged
 screenshots/       real browser renders of the site

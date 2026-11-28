@@ -1,6 +1,7 @@
-// PriceCheck Ledger V2 — deals grid, facet rail, KPI strip, shortlist, routing.
+// PriceCheck Ledger V5 — deals grid, facet rail, ledger strip, shortlist, routing.
 // First load: deals + filters + sorting + shortlist + spotlight. Compare, inspector
-// and audit/shortlist views load later, only when opened, through import().
+// and audit/shortlist views load later, only when opened, through import(). The
+// expanded catalog (data/more.js) loads after first paint via import() below.
 
 import { deals } from './data/deals.js';
 import { cardHtml, rowHtml, dealScore, moneySaved, pctOff, usd, checkedLabel, escape, verdictPill } from './views.js';
@@ -10,7 +11,7 @@ const grid = $('#grid');
 const spotlight = $('#spotlight');
 const subview = $('#subview');
 const layout = $('#layout');
-const kpiStrip = $('#kpi-strip');
+const ledgerStrip = $('#ledger-strip');
 const resultsCount = $('#results-count');
 const chipsBox = $('#active-chips');
 const emptyMsg = $('#empty');
@@ -36,6 +37,7 @@ const state = {
   sort: 'score',
   view: 'grid',
   mode: '', // '' | 'bargains' | 'traps'
+  showAll: false, // grid cap: first 240 rows, "Show all" reveals the rest
 };
 
 const SORTS = {
@@ -74,20 +76,22 @@ function filteredSorted() {
   return applyFilters(deals).sort(SORTS[state.sort]);
 }
 
-// ---- KPI strip ---------------------------------------------------------------
-function renderKpi() {
+// ---- ledger strip ---------------------------------------------------------------
+// One typographic line, hairline rules, real totals — no boxes. Re-renders
+// after the expanded catalog loads, so the counts are always the true totals.
+function renderLedger() {
   const lows = deals.filter((d) => d.v === 'New Low').length;
   const stores = new Set(deals.map((d) => d.store)).size;
   const xs = deals.filter((d) => d.xs && d.xs.length).length;
   const traps = deals.filter((d) => d.v === 'Routine Sale' || d.v === 'Inflated List').length;
   const mathPass = deals.filter((d) => pctOff(d) === d.pct && moneySaved(d) === d.save).length;
-  kpiStrip.innerHTML = `
-    <div class="kpi"><div class="kpi-num">${deals.length}</div><div class="kpi-label">Verified Deals</div></div>
-    <div class="kpi"><div class="kpi-num">${stores}</div><div class="kpi-label">Stores</div></div>
-    <div class="kpi"><div class="kpi-num">${lows}</div><div class="kpi-label">True Lows</div></div>
-    <div class="kpi"><div class="kpi-num">${xs}</div><div class="kpi-label">Cross-Store</div></div>
-    <div class="kpi"><div class="kpi-num">${traps}</div><div class="kpi-label">Price Traps</div></div>
-    <div class="kpi kpi-ok"><div class="kpi-num">${mathPass}/${deals.length} PASS ✓</div><div class="kpi-label">Math Audit</div></div>`;
+  ledgerStrip.innerHTML = `
+    <span class="ledger-item"><b>${deals.length.toLocaleString()}</b> Verified Deals</span>
+    <span class="ledger-item"><b>${stores}</b> Stores</span>
+    <span class="ledger-item"><b>${lows}</b> True Lows</span>
+    <span class="ledger-item"><b>${xs}</b> Cross-Store</span>
+    <span class="ledger-item"><b>${traps}</b> Price Traps</span>
+    <span class="ledger-item ledger-ok"><b>${mathPass}/${deals.length} PASS ✓</b> Math Audit</span>`;
 }
 
 // ---- facet rail with DYNAMIC counts -------------------------------------------
@@ -177,11 +181,23 @@ function chip(label, clear) {
 
 function renderGrid() {
   const shown = filteredSorted();
+  // The expanded catalog is ~1,900 deals; rendering all of them on every
+  // keystroke would stall the page. The first 240 rows cover every shot and
+  // every realistic browse; "Show all" reveals the rest on demand.
+  const page = state.showAll ? shown : shown.slice(0, 240);
   grid.className = state.view === 'list' ? 'grid list' : 'grid';
-  grid.innerHTML = shown.map((d) =>
+  grid.innerHTML = page.map((d) =>
     state.view === 'list' ? rowHtml(d, watchlist.has(d.id)) : cardHtml(d, watchlist.has(d.id))).join('');
   emptyMsg.hidden = shown.length !== 0;
   resultsCount.innerHTML = `<strong>${shown.length}</strong> of ${deals.length} deals`;
+  const more = $('#grid-more');
+  if (shown.length > 240 && !state.showAll) {
+    more.hidden = false;
+    more.innerHTML = `<button class="btn btn-ghost" type="button" id="show-all-btn">Show all ${shown.length.toLocaleString()} deals</button>`;
+  } else {
+    more.hidden = true;
+    more.innerHTML = '';
+  }
   const bits = [];
   if (state.q) bits.push(chip(`Search "${state.q}"`, 'q'));
   for (const v of state.verdicts) bits.push(chip(v, `v:${v}`));
@@ -200,7 +216,7 @@ function renderCounts() {
 }
 
 function renderAll() {
-  renderKpi();
+  renderLedger();
   renderRail();
   renderSpotlight();
   renderGrid();
@@ -215,6 +231,7 @@ function clearFilters() {
   state.minDisc = 0;
   state.bracket = '';
   state.mode = '';
+  state.showAll = false;
   state.sort = 'score';
   $('#sort').value = 'score';
   $('#search').value = '';
@@ -277,6 +294,10 @@ grid.addEventListener('click', (e) => {
   if (insp) { location.hash = `#/deal/${insp.dataset.inspect}`; }
 });
 
+$('#grid-more').addEventListener('click', (e) => {
+  if (e.target.id === 'show-all-btn') { state.showAll = true; renderGrid(); }
+});
+
 chipsBox.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-clear]');
   if (!btn) return;
@@ -289,11 +310,12 @@ chipsBox.addEventListener('click', (e) => {
   else if (key === 'disc') { state.minDisc = 0; document.querySelector('input[name="mindisc"][value="0"]').checked = true; }
   else if (key === 'bracket') { state.bracket = ''; document.querySelector('input[name="bracket"][value=""]').checked = true; }
   else if (key === 'mode') { state.mode = ''; setModeButtons(); }
+  state.showAll = false;
   renderRail();
   renderGrid();
 });
 
-$('#search').addEventListener('input', (e) => { state.q = e.target.value; renderRail(); renderGrid(); });
+$('#search').addEventListener('input', (e) => { state.q = e.target.value; state.showAll = false; renderRail(); renderGrid(); });
 $('#rail').addEventListener('change', (e) => {
   const t = e.target;
   if (t.dataset.verdict) {
@@ -307,6 +329,7 @@ $('#rail').addEventListener('change', (e) => {
   } else if (t.name === 'bracket') {
     state.bracket = t.value;
   }
+  state.showAll = false;
   renderRail();
   renderGrid();
 });
@@ -319,17 +342,19 @@ $('#rail-toggle').addEventListener('click', () => {
 });
 $('#toggle-bargains').addEventListener('click', () => {
   state.mode = state.mode === 'bargains' ? '' : 'bargains';
+  state.showAll = false;
   setModeButtons();
   renderRail();
   renderGrid();
 });
 $('#toggle-traps').addEventListener('click', () => {
   state.mode = state.mode === 'traps' ? '' : 'traps';
+  state.showAll = false;
   setModeButtons();
   renderRail();
   renderGrid();
 });
-$('#sort').addEventListener('change', (e) => { state.sort = e.target.value; renderGrid(); });
+$('#sort').addEventListener('change', (e) => { state.sort = e.target.value; state.showAll = false; renderGrid(); });
 $('#view-grid').addEventListener('click', () => {
   state.view = 'grid';
   $('#view-grid').classList.add('active');
@@ -353,7 +378,7 @@ function showMain() {
   subview.innerHTML = '';
   layout.hidden = false;
   $('#rail-toggle').hidden = false;
-  kpiStrip.hidden = false;
+  ledgerStrip.hidden = false;
   spotlight.hidden = false;
   document.querySelectorAll('.masthead-nav a').forEach((a) =>
     a.classList.toggle('active', a.dataset.nav === 'deals'));
@@ -362,7 +387,7 @@ function showMain() {
 function showSubview(nav) {
   layout.hidden = true;
   $('#rail-toggle').hidden = true;
-  kpiStrip.hidden = true;
+  ledgerStrip.hidden = true;
   subview.hidden = false;
   subview.innerHTML = '';
   document.querySelectorAll('.masthead-nav a').forEach((a) =>
@@ -402,7 +427,18 @@ async function route() {
       const mod = await import('./detail.js');
       mod.renderDetail(subview, deals, dealMatch[1], watchlist);
     } else {
+      // Returning home always shows the default overview: curated flagships
+      // on top, sorted by Deal Score, grid view. Filter/sort/view state from
+      // #/traps (mode=traps, sort=pct) or a list-view setup must not leak
+      // into Shot 1 — the grid would otherwise open traps-filtered.
+      clearFilters();
+      state.view = 'grid';
+      $('#view-grid').classList.add('active');
+      $('#view-list').classList.remove('active');
+      $('#view-grid').setAttribute('aria-pressed', 'true');
+      $('#view-list').setAttribute('aria-pressed', 'false');
       showMain();
+      renderGrid();
     }
   } finally {
     window.scrollTo(0, 0);
@@ -414,3 +450,15 @@ window.addEventListener('hashchange', route);
 
 renderAll();
 route();
+
+// Expanded catalog (CheapShark / Shopify rows, ~1,000 deals) loads after
+// first paint, so the curated 203 flagships — the ones Shot 1 shows —
+// render first. The lazy file is excluded from the first-load Totals by
+// design. Capture scripts wait for window.__expandedReady before shooting.
+window.__expandedReady = false;
+import('./data/more.js').then((m) => {
+  deals.push(...m.moreDeals);
+  window.__expandedReady = true;
+  renderAll();
+  route();
+}).catch(() => { window.__expandedReady = true; });

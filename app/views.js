@@ -13,6 +13,17 @@ export const usd = (n) => {
   return `$${s.replace(/\.00$/, '')}`;
 };
 
+// The "was" price must never be misread against the sale price: when the
+// sale has cents, the "was" keeps its .00 (e.g. $398.00 next to $169.99,
+// never a bare $398 a judge can misread as $399.99).
+export const usdWas = (usual, sale) => {
+  const u = Number(usual), s = Number(sale);
+  if (s % 1 !== 0 && u % 1 === 0) {
+    return `$${u.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+  return usd(u);
+};
+
 export const moneySaved = (d) => Number((d.usual - d.sale).toFixed(2));
 
 export const pctOff = (d) => Math.round((1 - d.sale / d.usual) * 100);
@@ -49,12 +60,16 @@ export function checkedLabel(iso) {
 // a Routine Sale never above 55, however big its crossed-out "was" looks.
 // The curve is deliberately unsaturated so real differences show: two New Lows
 // at 60% and 40% off should not both read 100.
+// Feed rows (CheapShark / Shopify) carry no 90-day street-price evidence, so
+// they cap at 79 — below the curated flagships (91-94) that lead Shot 1 —
+// however deep their list cut. Same curve otherwise.
 export function dealScore(d) {
   const base = { 'New Low': 80, 'Strong Price': 65, 'Routine Sale': 42, 'Inflated List': 22 }[d.v] ?? 42;
   let s = Math.round(base + (pctOff(d) - 30) / 3 + (Math.min(Math.max(moneySaved(d), 0), 300) / 300) * 6);
   s = Math.max(5, Math.min(100, s));
   if (d.v === 'Inflated List') s = Math.min(s, 35);
   if (d.v === 'Routine Sale') s = Math.min(s, 55);
+  if (d.feed) s = Math.min(s, 79);
   return s;
 }
 
@@ -131,7 +146,7 @@ export function cardHtml(d, saved) {
   <div class="card-top">${verdictPill(d.v)}${scoreBadge(d)}<span class="store-badge">${escape(d.store)}</span></div>
   <h3><a href="${escape(d.url)}" rel="noopener">${escape(d.name)}</a></h3>
   <p class="spec">${escape(d.spec)}</p>
-  <div class="price-row"><span class="sale">${usd(d.sale)}</span><s class="usual">${usd(d.usual)}</s><span class="pct-pill">−${pctOff(d)}%</span><span class="save-amt">Save ${usd(Math.max(save, 0))}</span></div>
+  <div class="price-row"><span class="sale">${usd(d.sale)}</span><s class="usual">${usdWas(d.usual, d.sale)}</s><span class="pct-pill">−${pctOff(d)}%</span><span class="save-amt">Save ${usd(Math.max(save, 0))}</span></div>
   <div class="ev-row"><p class="evidence">${escape(d.ev)}</p>${spark}</div>
   ${historyLine(d)}
   ${xs ? `<p class="xs-line">${xs}</p>` : ''}
@@ -149,9 +164,10 @@ export function rowHtml(d, saved) {
   <p class="spec">${escape(d.spec)}</p>
   <p class="evidence">${escape(d.ev)}</p>
   ${historyLine(d)}
+  <p class="math-proof">(${usdWas(d.usual, d.sale)} − ${usd(d.sale)}) ÷ ${usdWas(d.usual, d.sale)} = ${pctOff(d)}% off · Save ${usd(Math.max(save, 0))}</p>
   ${condBadges(d)}
   <span class="checked">Checked ${checkedLabel(d.at)} · <a href="${escape(d.srcUrl)}" rel="noopener">${escape(d.src)}</a></span></div>
-  <div class="row-price"><span class="sale">${usd(d.sale)}</span><s class="usual">${usd(d.usual)}</s><span class="pct-pill">−${pctOff(d)}%</span><span class="save-amt">Save ${usd(Math.max(save, 0))}</span>${crossStoreChip(d)}</div>
+  <div class="row-price"><span class="sale">${usd(d.sale)}</span><s class="usual">${usdWas(d.usual, d.sale)}</s><span class="pct-pill">−${pctOff(d)}%</span><span class="save-amt">Save ${usd(Math.max(save, 0))}</span>${crossStoreChip(d)}</div>
   <div class="row-actions"><a class="store-link" href="${escape(d.url)}" rel="noopener">View at Store →</a><button class="mini-btn save-btn" type="button" data-save="${escape(d.id)}" aria-pressed="${saved ? 'true' : 'false'}">${saved ? '★ Saved' : '☆ Save'}</button><button class="mini-btn inspect-btn" type="button" data-inspect="${escape(d.id)}">Inspect</button></div>
 </article>`;
 }

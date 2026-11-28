@@ -4,7 +4,7 @@
 // Why-It-Scores breakdown, and the cross-store table — plus the shortlist and
 // math-audit strip below, so the whole truth fits on one screen.
 
-import { escape, usd, moneySaved, pctOff, verdictPill, checkedLabel, dealScore } from './views.js';
+import { escape, usd, usdWas, moneySaved, pctOff, verdictPill, checkedLabel, dealScore } from './views.js';
 import { exportCsv, exportJson } from './main.js';
 
 function historyChart(d) {
@@ -68,9 +68,15 @@ function scoreWhy(d) {
 function crossStoreTable(d) {
   const rows = [[d.store, d.sale, true], ...(d.xs ?? []).map((p) => [p[0], p[1], false])];
   const best = Math.min(...rows.map((r) => r[1]));
+  const bestStore = rows.find((r) => r[1] === best)[0];
   const body = rows.map(([store, price]) =>
     `<tr class="${price === best ? 'best-row' : ''}"><td>${escape(store)}${price === best ? ' <span class="best-tag">Cheapest</span>' : ''}</td><td class="num"><b>${usd(price)}</b></td><td class="num">${price === best ? '—' : '+' + usd(price - best) + ' vs cheapest'}</td></tr>`).join('');
-  return `<table class="xs-table"><thead><tr><th>Store</th><th>Price</th><th>Gap</th></tr></thead><tbody>${body}</tbody></table>`;
+  // When another store beats this one, say so in one line — computed from
+  // the same rows, never hardcoded.
+  const skip = best < d.sale
+    ? `<p class="skip-callout">⚠ Skip here: ${usd(d.sale - best)} cheaper at ${escape(bestStore)} (${usd(best)})</p>`
+    : '';
+  return `${skip}<table class="xs-table"><thead><tr><th>Store</th><th>Price</th><th>Gap</th></tr></thead><tbody>${body}</tbody></table>`;
 }
 
 export function renderDetail(container, deals, id, watchlist) {
@@ -84,9 +90,10 @@ export function renderDetail(container, deals, id, watchlist) {
     <div class="close-row"><a class="mini-btn" href="#/" style="text-decoration:none">← Back to deals</a></div>
     <h2>Deal Price-Truth Inspector</h2>
     <div class="insp-head">
-      <div class="insp-head-top">${verdictPill(d.v)}<span class="score score-${dealScore(d) >= 80 ? 'hi' : dealScore(d) >= 60 ? 'mid' : dealScore(d) >= 40 ? 'lo' : 'bad'}" title="Deal Score ${dealScore(d)}/100">${dealScore(d)}</span><span class="store-badge">${escape(d.store)}</span><span class="insp-price"><span class="sale">${usd(d.sale)}</span><s class="usual">${usd(d.usual)}</s><span class="pct-pill">−${pctOff(d)}%</span><span class="save-amt">Save ${usd(Math.max(moneySaved(d), 0))}</span></span></div>
+      <div class="insp-head-top">${verdictPill(d.v)}<span class="score score-${dealScore(d) >= 80 ? 'hi' : dealScore(d) >= 60 ? 'mid' : dealScore(d) >= 40 ? 'lo' : 'bad'}" title="Deal Score ${dealScore(d)}/100">${dealScore(d)}</span><span class="store-badge">${escape(d.store)}</span><span class="insp-price"><span class="sale">${usd(d.sale)}</span><s class="usual">${usdWas(d.usual, d.sale)}</s><span class="pct-pill">−${pctOff(d)}%</span><span class="save-amt">Save ${usd(Math.max(moneySaved(d), 0))}</span></span></div>
       <h3 class="insp-name">${escape(d.name)} <span class="insp-spec">— ${escape(d.spec)} · ${escape(d.cat)}</span></h3>
       <p class="evidence" style="min-height:0;-webkit-line-clamp:1">${escape(d.ev)}</p>
+      <p class="math-proof">(${usdWas(d.usual, d.sale)} − ${usd(d.sale)}) ÷ ${usdWas(d.usual, d.sale)} = ${pctOff(d)}% off · Save ${usd(Math.max(moneySaved(d), 0))}</p>
       <p class="checked">Checked ${checkedLabel(d.at)} · Source: <a href="${escape(d.srcUrl)}" rel="noopener">${escape(d.src)}</a> · <a href="${escape(d.url)}" rel="noopener">View at Store →</a></p>
     </div>
     <div class="insp-grid">

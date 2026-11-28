@@ -30,9 +30,8 @@
 </header>
 
 <main id="app">
-  <section class="kpi-strip" id="kpi-strip" aria-label="Totals"></section>
+  <section class="ledger-strip" id="ledger-strip" aria-label="Totals"></section>
 
-  <button id="rail-toggle" class="rail-toggle" type="button" aria-expanded="false" aria-controls="rail">Filters</button>
   <div class="layout" id="layout">
     <aside class="rail" id="rail" aria-label="Filters">
       <div class="rail-head"><h2>Filters</h2><button id="rail-clear" class="mini-btn" type="button">Clear all</button></div>
@@ -77,6 +76,7 @@
       <section id="spotlight" class="xs-strip" aria-label="Cross-store price check"></section>
       <section aria-label="Deals">
         <div class="results-bar">
+          <button id="rail-toggle" class="rail-toggle" type="button" aria-expanded="false" aria-controls="rail">Filters</button>
           <span id="results-count"></span>
           <span id="active-chips" class="chips"></span>
           <span class="results-right">
@@ -94,6 +94,7 @@
           </span>
         </div>
         <div id="grid" class="grid"></div>
+        <p id="grid-more" class="grid-more" hidden></p>
         <p id="empty" class="empty" hidden>No deal matches those filters. Clear the search or widen a filter.</p>
       </section>
     </div>

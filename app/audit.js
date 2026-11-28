@@ -3,7 +3,7 @@
 // discount and dollars saved from its two prices and prints PASS when both match
 // the stored values exactly.
 
-import { escape, usd, moneySaved, pctOff, verdictPill, checkedLabel } from './views.js';
+import { escape, usd, usdWas, moneySaved, pctOff, verdictPill, checkedLabel } from './views.js';
 import { exportCsv, exportJson } from './main.js';
 
 function storeBreakdown(deals) {
@@ -26,7 +26,7 @@ export function renderAudit(container, deals) {
       return `<tr>
       <td><a href="${escape(d.url)}" rel="noopener">${escape(d.name)}</a><br><span style="color:#78716c">${escape(d.store)} · ${escape(d.cat)}</span></td>
       <td class="num">${usd(d.sale)}</td>
-      <td class="num"><s>${usd(d.usual)}</s></td>
+      <td class="num"><s>${usdWas(d.usual, d.sale)}</s></td>
       <td class="num">${d.pct}%</td>
       <td class="num">${usd(Math.max(moneySaved(d), 0))}</td>
       <td>${verdictPill(d.v)}</td>
@@ -77,7 +77,7 @@ export function renderShortlist(container, saved, watchlist) {
     : `<p class="panel-sub">${saved.length} deal${saved.length > 1 ? 's' : ''} saved on this device. Export them as CSV or JSON to take to the store, or open each link to buy.</p>`;
   const rows = saved.map((d) => `<tr>
       <td><a href="${escape(d.url)}" rel="noopener">${escape(d.name)}</a><br><span style="color:#78716c">${escape(d.store)} · ${escape(d.cat)}</span></td>
-      <td class="num"><b>${usd(d.sale)}</b><br><s>${usd(d.usual)}</s></td>
+      <td class="num"><b>${usd(d.sale)}</b><br><s>${usdWas(d.usual, d.sale)}</s></td>
       <td class="num">${pctOff(d)}% off</td>
       <td>${verdictPill(d.v)}</td>
       <td><a href="${escape(d.url)}" rel="noopener">View at Store →</a></td>
