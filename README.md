@@ -62,8 +62,11 @@ public API / store feed on **Nov 28, 2026**.
   right above the grid on the default unfiltered view — warm-bordered with a left ink accent, titled
   `CROSS-STORE PRICE SHOWDOWN — CHEAPEST CHECKED STORE`, ranked by gap among curated flagship matchups, so it leads
   with recognizable bargains (Yale Assure Lock 2 Save $55, Garmin Dash Cam Mini 3
-  Save $50.02, Dyson V12 Save $50) — cheapest store, next store, gap saved, verdict,
-  and a link `Compare all 714 multi-store products →`. It hides automatically whenever any search or
+  Save $50.02) and a best 3-store product by gap (ASUS ROG Xbox Ally:
+  Amazon $489.99 vs Walmart $499 and Best Buy $499.99, Save $9.01) — cheapest
+  store, other checked stores (up to three rival prices, all verified `xs`
+  entries), gap saved, verdict, and a link `Compare all 714 multi-store
+  products →` plus a `714 multi-store products` count pill beside the header. It hides automatically whenever any search or
   filter is active, so filtered views surface the matching deals at the top with
   no unrelated products above them. Every card with two or more tracked stores carries
   an inline multi-store pill row listing each store's price right on the card
@@ -95,7 +98,9 @@ public API / store feed on **Nov 28, 2026**.
   `Save $228.01`); a one-line evidence quote beside the 90-day sparkline with
   the `90d median · 90d low` line; the inline cross-store pill row; and a
   footer with `Checked … · Source · No code needed` above `View at Store →` / `Save` /
-  `Inspect`. Inflated List cards carry an unmistakable `SKIP — PADDED ANCHOR`
+  `Inspect`. A subtle hairline divider (`1px solid #efeae0`, `8px` padding
+  above it) separates the `Checked … · Source · No code needed` metadata
+  from the action bar, so the buttons read as their own calm row. Inflated List cards carry an unmistakable `SKIP — PADDED ANCHOR`
   tag next to the verdict, and any filtered view that caught traps shows a
   one-line audit bar above the list (e.g. `2 Inflated List traps caught in
   this view · Site-wide audit: 83 True Lows · 1,245 Strong · 563 Routine · 14 Inflated Anchors (577 flagged)`),

@@ -170,25 +170,40 @@ function renderSpotlight() {
     if (all[0][0] !== d.store) continue;
     const gap = Number((all[1][1] - all[0][1]).toFixed(2));
     const key = normName(d.name);
-    const row = { d, best: all[0], next: all[1], gap, stores: all.length, score: dealScore(d) };
+    const row = { d, all, gap, score: dealScore(d) };
     const prev = byName.get(key);
     if (!prev || gap > prev.gap || (gap === prev.gap && row.score > prev.score)) byName.set(key, row);
   }
-  const rows = [...byName.values()]
-    .sort((a, b) => b.gap - a.gap || b.score - a.score || a.d.name.localeCompare(b.d.name))
-    .slice(0, 3);
+  const ranked = [...byName.values()]
+    .sort((a, b) => b.gap - a.gap || b.score - a.score || a.d.name.localeCompare(b.d.name));
+  // V11: the top two rows are the biggest flagship gaps; the third row is
+  // the best 3-store product by gap, so the matrix depth is visible on the
+  // main screen — only verified xs entries, never invented. At V11 time
+  // that pick is the ASUS ROG Xbox Ally (Amazon $489.99 vs Walmart $499 and
+  // Best Buy $499.99, gap $9.01, New Low): the other 3-store candidates
+  // checked were weaker — Sony WH-1000XM5 has only one rival store, Eufy
+  // C28's gap is $1.01, Bose QC is tied at $0 — so Dyson V12 ($50 gap,
+  // one rival) gives way to it. Yale and Garmin keep the two biggest gaps.
+  const top2 = ranked.slice(0, 2);
+  const multi = ranked.find((r) => r.all.length >= 3 && !top2.includes(r));
+  const rows = [...top2, ...(multi ? [multi] : ranked.slice(2, 3))]
+    .sort((a, b) => b.gap - a.gap || b.score - a.score || a.d.name.localeCompare(b.d.name));
   const xsCount = deals.filter((d) => d.xs && d.xs.length).length;
-  const body = rows.map(({ d, best, next, gap, stores }) => `
+  const body = rows.map(({ d, all, gap }) => {
+    const rivals = all.slice(1, 4);
+    const extra = all.length - 1 - rivals.length;
+    return `
     <tr>
       <td class="xs-prod"><a href="#/deal/${escape(d.id)}" title="${escape(d.name)}">${escape(d.name)}</a></td>
-      <td><span class="best-tag">${escape(best[0])}</span> <b>${usd(best[1])}</b></td>
-      <td>${escape(next[0])} ${usd(next[1])}${stores > 2 ? ` <span class="muted">+${stores - 2} more</span>` : ''}</td>
+      <td><span class="best-tag">${escape(all[0][0])}</span> <b>${usd(all[0][1])}</b></td>
+      <td>${rivals.map(([s, p]) => `${escape(s)} ${usd(p)}`).join(' · ')}${extra > 0 ? ` <span class="muted">+${extra} more</span>` : ''}</td>
       <td class="num"><b>Save ${usd(gap)}</b></td>
       <td>${verdictPill(d.v)}</td>
-    </tr>`).join('');
+    </tr>`;
+  }).join('');
   spotlight.innerHTML = `
-    <div class="xs-strip-head"><h2>Cross-Store Price Showdown — Cheapest Checked Store</h2><a class="xs-strip-more" href="#/compare">Compare all ${xsCount} multi-store products →</a></div>
-    <table class="xs-strip-table"><thead><tr><th>Product</th><th>Cheapest store</th><th>Next store</th><th class="num">Gap / Save</th><th>Verdict</th></tr></thead><tbody>${body}</tbody></table>`;
+    <div class="xs-strip-head"><h2>Cross-Store Price Showdown — Cheapest Checked Store</h2><span class="xs-count-pill">${xsCount} multi-store products</span><a class="xs-strip-more" href="#/compare">Compare all ${xsCount} multi-store products →</a></div>
+    <table class="xs-strip-table"><thead><tr><th>Product</th><th>Cheapest store</th><th>Other checked stores</th><th class="num">Gap / Save</th><th>Verdict</th></tr></thead><tbody>${body}</tbody></table>`;
 }
 
 // ---- grid + chips --------------------------------------------------------------

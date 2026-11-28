@@ -70,9 +70,10 @@ main{max-width:1280px;margin:0 auto;padding:0 16px 24px}
 .toggle-btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 
 /* ---- cross-store showdown: crisp warm-bordered card above the grid, ink top rule + left ink accent ---- */
-.xs-strip{background:var(--card);border:1px solid var(--cardline);border-top:2px solid var(--ink-dark);border-left:3px solid var(--ink-dark);border-radius:10px;padding:4px 10px;margin-bottom:8px}
+.xs-strip{background:var(--card);border:1px solid var(--cardline);border-top:2px solid var(--ink-dark);border-left:3px solid var(--ink-dark);border-radius:10px;padding:4px 10px;margin-bottom:7px}
 .xs-strip-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:2px}
 .xs-strip-head h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink)}
+.xs-count-pill{font-size:11px;font-weight:700;background:var(--ink-dark);color:#FFFDF8;padding:1px 8px;border-radius:10px;white-space:nowrap}
 .xs-strip-more{font-size:12.5px;font-weight:700;white-space:nowrap}
 .xs-strip-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}
 .xs-strip-table th{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:1px 8px 2px 0}
@@ -81,11 +82,11 @@ main{max-width:1280px;margin:0 auto;padding:0 16px 24px}
 .xs-strip-table td.xs-prod{font-weight:600}
 .xs-strip-table td.xs-prod a{color:var(--ink)}
 .xs-strip-table td:last-child{overflow:visible}
-.xs-strip-table th:nth-child(1){width:34%}
-.xs-strip-table th:nth-child(2){width:21%}
-.xs-strip-table th:nth-child(3){width:18%}
+.xs-strip-table th:nth-child(1){width:30%}
+.xs-strip-table th:nth-child(2){width:19%}
+.xs-strip-table th:nth-child(3){width:25%}
 .xs-strip-table th:nth-child(4){width:12%}
-.xs-strip-table th:nth-child(5){width:15%}
+.xs-strip-table th:nth-child(5){width:14%}
 .muted{color:var(--muted);font-weight:400}
 
 /* ---- on-card history honesty + condition badges ---- */
@@ -124,7 +125,7 @@ main{max-width:1280px;margin:0 auto;padding:0 16px 24px}
 .grid.list{grid-template-columns:1fr}
 /* V9: crisp elevated cards — warm ivory sheets with a soft shadow over the
    newsprint page, so each deal pops instead of sitting flat. */
-.card{background:var(--card);border:1px solid var(--cardline);border-radius:10px;box-shadow:0 1px 3px rgba(20,19,17,0.05);padding:4px 10px 5px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.card{background:var(--card);border:1px solid var(--cardline);border-radius:10px;box-shadow:0 1px 3px rgba(20,19,17,0.05);padding:3px 10px 4px;display:flex;flex-direction:column;gap:3px;min-width:0}
 .card.inflated{border-color:#FECACA;background:#FFFBF9}
 .card-top{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
 /* Editorial stamp verdicts: crisp 1px border + tinted fill + tracked caps. */
@@ -169,7 +170,7 @@ main{max-width:1280px;margin:0 auto;padding:0 16px 24px}
    there is no .nocode-tag rule anymore. The phrase keeps together on one
    line (nowrap span, no border or background — still plain text). */
 .nocode-inline{white-space:nowrap}
-.card-actions{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding-top:4px}
+.card-actions{display:flex;gap:6px;align-items:center;border-top:1px solid #efeae0;padding-top:8px;margin-top:6px}
 /* V9: View at Store is a real primary CTA — filled dark ink — with Save
    and Inspect as bordered secondaries beside it. */
 .store-link{display:inline-block;background:var(--ink-dark);color:#FFFDF8;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:6px;white-space:nowrap}
