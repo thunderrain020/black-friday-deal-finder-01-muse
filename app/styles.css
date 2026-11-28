@@ -69,8 +69,8 @@ main{max-width:1280px;margin:0 auto;padding:0 16px 24px}
 .toggle-btn{flex:1;padding:6px 4px;border:1px solid var(--line);border-radius:6px;background:var(--paper);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .toggle-btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 
-/* ---- cross-store strip: compact 3-row table above the grid, ink top rule ---- */
-.xs-strip{background:var(--card);border:1px solid var(--cardline);border-top:2px solid var(--ink-dark);border-radius:6px;padding:4px 10px;margin-bottom:8px}
+/* ---- cross-store showdown: crisp warm-bordered card above the grid, ink top rule + left ink accent ---- */
+.xs-strip{background:var(--card);border:1px solid var(--cardline);border-top:2px solid var(--ink-dark);border-left:3px solid var(--ink-dark);border-radius:10px;padding:4px 10px;margin-bottom:8px}
 .xs-strip-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:2px}
 .xs-strip-head h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink)}
 .xs-strip-more{font-size:12.5px;font-weight:700;white-space:nowrap}
@@ -89,7 +89,7 @@ main{max-width:1280px;margin:0 auto;padding:0 16px 24px}
 .muted{color:var(--muted);font-weight:400}
 
 /* ---- on-card history honesty + condition badges ---- */
-.hist-line{margin:0;font-size:11px;font-weight:600;color:var(--strong)}
+.hist-line{margin:0;font-size:11.5px;font-weight:600;color:var(--strong)}
 .hist-none{color:var(--muted);font-weight:400}
 .hist-verified{color:var(--muted);font-weight:400}
 .cond-line{margin:0}
@@ -156,17 +156,19 @@ main{max-width:1280px;margin:0 auto;padding:0 16px 24px}
 .spark-down path,.spark-down circle{stroke:var(--low);fill:var(--low)}
 .spark-up path,.spark-up circle{stroke:var(--inflated);fill:var(--inflated)}
 .xs-line{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.xs-chip{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:12px}
-.true-cut-line{margin:0;font-size:11px;font-weight:700;color:var(--inflated)}
+.xs-chip{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:12px}
+.true-cut-line{margin:0;font-size:11.5px;font-weight:700;color:var(--inflated)}
 .xs-best{background:#ECFDF5;color:var(--low)}
 .xs-warn{background:#FEF2F2;color:var(--inflated)}
 .promo{margin:0;font-size:11.5px;font-weight:600;color:var(--accent)}
 .card-foot{margin-top:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .row-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.checked{font-size:11px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
-/* V9: the honest "no code required" answer, on the card itself — subtle,
-   never invented (see noCodeTag in views.js). */
-.nocode-tag{font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 5px;white-space:nowrap}
+.checked{font-size:11.5px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+/* V10: "No code needed" is plain inline text at the end of the Checked
+   line now (see noCodeTag in views.js) — the boxed pill row is gone, so
+   there is no .nocode-tag rule anymore. The phrase keeps together on one
+   line (nowrap span, no border or background — still plain text). */
+.nocode-inline{white-space:nowrap}
 .card-actions{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding-top:4px}
 /* V9: View at Store is a real primary CTA — filled dark ink — with Save
    and Inspect as bordered secondaries beside it. */

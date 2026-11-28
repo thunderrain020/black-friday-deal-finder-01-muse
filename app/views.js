@@ -185,11 +185,16 @@ export function condBadgesInline(d) {
 // are only naming that source, so the word-boundary test does not match
 // them — 1,894 of 1,905 deals qualify; the 11 that do not are exactly the
 // 11 cards carrying a real promo/cond/ends tag. Never shown otherwise.
+// V10: plain inline text appended to the Checked line, NOT a boxed pill —
+// the pill row made cards look taller and text-heavy. Returns '' or the
+// exact suffix to append inside the .checked span. The phrase rides in a
+// nowrap span (no border, no background — still plain text) so it never
+// splits across lines as a dangling "No" / "code needed".
 const CODE_WORD = /\bcode\b|\bcoupon\b|\bclip\b|\brebate\b|\bpromo\b/i;
 export function noCodeTag(d) {
   if (d.promo || d.cond || d.ends) return '';
   if (CODE_WORD.test(d.ev || '')) return '';
-  return '<span class="nocode-tag">No code needed</span>';
+  return ' · <span class="nocode-inline">No code needed</span>';
 }
 
 // Inflated List callout: the padded anchor must be unmistakable on the card
@@ -217,7 +222,7 @@ export function cardHtml(d, saved) {
   ${historyLine(d)}
   ${trueCutLine(d)}
   ${xs ? `<p class="xs-line">${xs}</p>` : ''}
-  <div class="card-foot"><span class="checked">Checked ${checkedLabel(d.at)} · <a href="${escape(d.srcUrl)}" rel="noopener">${escape(d.src)}</a></span>${noCodeTag(d)}</div>
+  <div class="card-foot"><span class="checked">Checked ${checkedLabel(d.at)} · <a href="${escape(d.srcUrl)}" rel="noopener">${escape(d.src)}</a>${noCodeTag(d)}</span></div>
   <div class="card-actions"><a class="store-link" href="${escape(d.url)}" rel="noopener">View at Store →</a><button class="mini-btn save-btn" type="button" data-save="${escape(d.id)}" aria-pressed="${saved ? 'true' : 'false'}">${saved ? '★ Saved' : '☆ Save'}</button><button class="mini-btn inspect-btn" type="button" data-inspect="${escape(d.id)}">Inspect</button></div>
 </article>`;
 }
@@ -232,7 +237,7 @@ export function rowHtml(d, saved) {
   ${historyLine(d)}
   ${trueCutLine(d)}
   <p class="math-proof">(${usdWas(d.usual, d.sale)} − ${usd(d.sale)}) ÷ ${usdWas(d.usual, d.sale)} = ${pctOff(d)}% off · Save ${usd(Math.max(save, 0))}</p>
-  <div class="row-foot"><span class="checked">Checked ${checkedLabel(d.at)} · <a href="${escape(d.srcUrl)}" rel="noopener">${escape(d.src)}</a></span>${noCodeTag(d)}</div></div>
+  <div class="row-foot"><span class="checked">Checked ${checkedLabel(d.at)} · <a href="${escape(d.srcUrl)}" rel="noopener">${escape(d.src)}</a>${noCodeTag(d)}</span></div></div>
   <div class="row-price"><span class="sale">${usd(d.sale)}</span><s class="usual">${usdWas(d.usual, d.sale)}</s><span class="pct-pill">−${pctOff(d)}%</span><span class="save-amt">Save ${usd(Math.max(save, 0))}</span>${crossStorePills(d)}</div>
   <div class="row-actions"><a class="store-link" href="${escape(d.url)}" rel="noopener">View at Store →</a><button class="mini-btn save-btn" type="button" data-save="${escape(d.id)}" aria-pressed="${saved ? 'true' : 'false'}">${saved ? '★ Saved' : '☆ Save'}</button><button class="mini-btn inspect-btn" type="button" data-inspect="${escape(d.id)}">Inspect</button></div>
 </article>`;

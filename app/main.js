@@ -187,7 +187,7 @@ function renderSpotlight() {
       <td>${verdictPill(d.v)}</td>
     </tr>`).join('');
   spotlight.innerHTML = `
-    <div class="xs-strip-head"><h2>Store vs Store — cheapest checked price</h2><a class="xs-strip-more" href="#/compare">See all ${xsCount} multi-store comparisons →</a></div>
+    <div class="xs-strip-head"><h2>Cross-Store Price Showdown — Cheapest Checked Store</h2><a class="xs-strip-more" href="#/compare">Compare all ${xsCount} multi-store products →</a></div>
     <table class="xs-strip-table"><thead><tr><th>Product</th><th>Cheapest store</th><th>Next store</th><th class="num">Gap / Save</th><th>Verdict</th></tr></thead><tbody>${body}</tbody></table>`;
 }
 
@@ -226,7 +226,14 @@ function renderGrid() {
   const trapsSiteWide = deals.filter((d) => d.v === 'Routine Sale' || d.v === 'Inflated List').length;
   if (filtering && caught > 0) {
     trapBar.hidden = false;
-    trapBar.textContent = `⚠ ${caught} Inflated List trap${caught === 1 ? '' : 's'} caught in this view · ${trapsSiteWide} traps flagged site-wide`;
+    // V10: the bar also carries the site-wide honesty matrix — the full
+    // All-Time-Low vs Skip-Trap classification at a glance. Every number
+    // is computed from the catalog, never typed.
+    const lows = deals.filter((d) => d.v === 'New Low').length;
+    const strong = deals.filter((d) => d.v === 'Strong Price').length;
+    const routine = deals.filter((d) => d.v === 'Routine Sale').length;
+    const inflated = deals.filter((d) => d.v === 'Inflated List').length;
+    trapBar.textContent = `⚠ ${caught} Inflated List trap${caught === 1 ? '' : 's'} caught in this view · Site-wide audit: ${lows.toLocaleString()} True Lows · ${strong.toLocaleString()} Strong · ${routine.toLocaleString()} Routine · ${inflated.toLocaleString()} Inflated Anchors (${trapsSiteWide.toLocaleString()} flagged)`;
   } else {
     trapBar.hidden = true;
     trapBar.textContent = '';

@@ -58,11 +58,12 @@ public API / store feed on **Nov 28, 2026**.
   toggles, category and store facets with counts that update live as you search and
   filter (zeros muted), minimum discount (10%+/25%+/40%+/50%+),
   price brackets, removable filter chips, and five sort orders. Grid and List views.
-- **Cross-store price check**: 714 matchups. A compact 3-row Store vs Store table sits
-  right above the grid on the default unfiltered view — ranked by gap among curated flagship matchups, so it leads
+- **Cross-store price check**: 714 matchups. A compact 3-row **Cross-Store Price Showdown** card sits
+  right above the grid on the default unfiltered view — warm-bordered with a left ink accent, titled
+  `CROSS-STORE PRICE SHOWDOWN — CHEAPEST CHECKED STORE`, ranked by gap among curated flagship matchups, so it leads
   with recognizable bargains (Yale Assure Lock 2 Save $55, Garmin Dash Cam Mini 3
   Save $50.02, Dyson V12 Save $50) — cheapest store, next store, gap saved, verdict,
-  and a link to all 714 matchups. It hides automatically whenever any search or
+  and a link `Compare all 714 multi-store products →`. It hides automatically whenever any search or
   filter is active, so filtered views surface the matching deals at the top with
   no unrelated products above them. Every card with two or more tracked stores carries
   an inline multi-store pill row listing each store's price right on the card
@@ -82,8 +83,8 @@ public API / store feed on **Nov 28, 2026**.
   (color-specific price ×2, membership required), and 5 expiry notes (`Ends Nov 28`
   ×3, `Ends Nov 30` ×2, each verbatim from the deal's own evidence text). Nothing
   is invented: a deal with no recorded condition shows no tag at all. Every other
-  card — 1,894 of 1,905 — carries a subtle `No code needed` tag in its footer,
-  shown only where the deal has no promo/condition/expiry tag and its evidence
+  card — 1,894 of 1,905 — answers `· No code needed` as plain inline text at the
+  end of its `Checked … · Source` footer line, shown only where the deal has no promo/condition/expiry tag and its evidence
   text mentions no code, coupon, clip, rebate or promo mechanism anywhere; the
   three evidence texts that mention `CouponGreat` are only naming that source.
 - **Shopper-first card hierarchy (V8).** Every card keeps all its verified data
@@ -93,14 +94,15 @@ public API / store feed on **Nov 28, 2026**.
   (highlighted sale price, crisp `$398.00` strikethrough, `−57%` pill,
   `Save $228.01`); a one-line evidence quote beside the 90-day sparkline with
   the `90d median · 90d low` line; the inline cross-store pill row; and a
-  footer with `Checked … · Source` above `View at Store →` / `Save` /
+  footer with `Checked … · Source · No code needed` above `View at Store →` / `Save` /
   `Inspect`. Inflated List cards carry an unmistakable `SKIP — PADDED ANCHOR`
   tag next to the verdict, and any filtered view that caught traps shows a
   one-line audit bar above the list (e.g. `2 Inflated List traps caught in
-  this view · 577 traps flagged site-wide`), both counts computed live from
-  the data. The telemetry strip's headline numbers are bold high-contrast
-  `#141311` at 14px, and the spotlight link reads `See all 714 multi-store
-  comparisons →`.
+  this view · Site-wide audit: 83 True Lows · 1,245 Strong · 563 Routine · 14 Inflated Anchors (577 flagged)`),
+  every count computed live from the data. The telemetry strip's headline numbers are bold high-contrast
+  `#141311` at 14px, and the spotlight link reads `Compare all 714 multi-store
+  products →`. Card metadata (Checked line, 90d median/low, cross-store pill, true-cut line) is set at
+  11.5px or larger for effortless legibility.
 - **Price Traps view** (`#/traps`): all Routine Sale and Inflated List deals, worst
   fake discounts first.
 - **Deal Price-Truth Inspector** (`#/deal/<id>`): 90-day history chart drawn only from
