@@ -33,14 +33,20 @@ public API / store feed on **Nov 28, 2026**.
   (CheapShark / Shopify) are capped at 79 — they lack verified 90-day street
   evidence, so they sit below the curated flagships and the top of the grid stays
   curated.
-- **Editorial ledger identity**: instead of generic KPI boxes, a single-line
-  typographic ledger strip reads the real totals — deals, stores, true lows,
-  cross-store matchups, price traps, and the math-audit result — separated by
-  hairline rules. Prices are tabular monospace with a warm highlighter wash on the
-  winning sale price; the struck-through “was” price carries matching `.00`
-  decimals whenever the sale price has cents, so `$398.00` can never be misread
-  next to `$169.99`. The grid renders the first 240 rows with a “Show all N deals”
-  button, so the full 1,905-deal catalog never stalls the page.
+- **Forensic price-desk broadsheet identity**: a dark ink masthead (`#141311`)
+  with a serif `PriceCheck Ledger` wordmark and a monospace `BLACK FRIDAY
+  PRICE-TRUTH DESK` kicker, followed by a double-ruled broadsheet telemetry
+  strip on warm newsprint paper (`#F5F1E8`) reading the real totals — deals,
+  stores, true lows, cross-store matchups, price traps, and the math-audit
+  result. Cards sit on a `#F4EFE6` newsprint canvas as `#FFFDF9` sheets with
+  `1px #DDD6C7` borders and tight 6px corners; verdict badges are editorial
+  stamps (1px border + tinted fill + tracked caps). Prices, percentages,
+  savings, check times and audit formulas are tabular monospace, with a warm
+  highlighter wash on the winning sale price; the struck-through “was” price
+  carries matching `.00` decimals whenever the sale price has cents, so
+  `$398.00` can never be misread next to `$169.99`. The grid renders the first
+  240 rows with a “Show all N deals” button, so the full 1,905-deal catalog
+  never stalls the page.
 - **Search and facet filters that work**: live search, verdict checkboxes (New Low /
   Strong Price / Routine Sale / Inflated List) plus Real Bargains Only and Only Traps
   toggles, category and store facets with counts that update live as you search and
@@ -62,8 +68,12 @@ public API / store feed on **Nov 28, 2026**.
   listed discount overstates the real cut, a one-line honesty callout shows the true
   cut against the 90-day median (e.g. `True cut vs 90d median $147.99: −22% (not 28% off)`),
   computed from the deal's own history points — never shown where no median exists. Promo
-  codes and conditions (e.g. `Code: BFRIDAY`, color-specific, membership required)
-  appear as badges only where a source states them.
+  codes, conditions and expiry notes appear as badges on cards (and in the
+  Inspector) only where the dataset records them — 11 cards in total: 3 promo
+  codes (`BFRIDAY`, `Code MONDAY`, `Code TINECO2026`), 3 conditions
+  (color-specific price ×2, membership required), and 5 expiry notes (`Ends Nov 28`
+  ×3, `Ends Nov 30` ×2, each verbatim from the deal's own evidence text). Nothing
+  is invented: a deal with no recorded condition shows no tag at all.
 - **Price Traps view** (`#/traps`): all Routine Sale and Inflated List deals, worst
   fake discounts first.
 - **Deal Price-Truth Inspector** (`#/deal/<id>`): 90-day history chart drawn only from

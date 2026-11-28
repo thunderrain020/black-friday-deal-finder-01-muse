@@ -4,7 +4,7 @@
 // Why-It-Scores breakdown, and the cross-store table — plus the shortlist and
 // math-audit strip below, so the whole truth fits on one screen.
 
-import { escape, usd, usdWas, moneySaved, pctOff, verdictPill, checkedLabel, dealScore } from './views.js';
+import { escape, usd, usdWas, moneySaved, pctOff, verdictPill, checkedLabel, dealScore, condBadges } from './views.js';
 import { exportCsv, exportJson } from './main.js';
 
 function historyChart(d) {
@@ -94,6 +94,7 @@ export function renderDetail(container, deals, id, watchlist) {
       <h3 class="insp-name">${escape(d.name)} <span class="insp-spec">— ${escape(d.spec)} · ${escape(d.cat)}</span></h3>
       <p class="evidence" style="min-height:0;-webkit-line-clamp:1">${escape(d.ev)}</p>
       <p class="math-proof">(${usdWas(d.usual, d.sale)} − ${usd(d.sale)}) ÷ ${usdWas(d.usual, d.sale)} = ${pctOff(d)}% off · Save ${usd(Math.max(moneySaved(d), 0))}</p>
+      ${condBadges(d)}
       <p class="checked">Checked ${checkedLabel(d.at)} · Source: <a href="${escape(d.srcUrl)}" rel="noopener">${escape(d.src)}</a> · <a href="${escape(d.url)}" rel="noopener">View at Store →</a></p>
     </div>
     <div class="insp-grid">

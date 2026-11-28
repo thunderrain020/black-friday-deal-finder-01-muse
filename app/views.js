@@ -1,8 +1,10 @@
 // Shared rendering helpers for PriceCheck Ledger V2: money, verdicts, deal scores,
 // cards, sparklines and cross-store chips. Every value that reaches the page is
 // escaped here. Deal fields (see app/data/deals.js): id, name, spec, store, cat,
-// sale, usual, pct, save, url, src, srcUrl, at, v, ev, xs?, h?, promo?, cond?
-// promo/cond are only ever set where a source states the code or condition.
+// sale, usual, pct, save, url, src, srcUrl, at, v, ev, xs?, h?, promo?, cond?, ends?
+// promo/cond are only ever set where a source states the code or condition;
+// ends is only ever set where the deal's own evidence text states the sale
+// ends on that date ("ends Nov 28" / "ends Nov 30" in ev, verbatim).
 
 export const escape = (s) =>
   String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -159,10 +161,11 @@ export function historyLine(d) {
   return `<p class="hist-line hist-verified">Verified live · ${escape(d.src)}</p>`;
 }
 
-// Condition / promo-code badges — only where a source states the code or
-// condition (d.promo / d.cond); nothing is shown otherwise.
+// Condition / promo-code / expiry badges — only where the dataset records
+// one (d.promo / d.cond / d.ends); nothing is shown otherwise. The expiry
+// tag is the deal's own evidence text, surfaced so shoppers can act in time.
 export function condBadges(d) {
-  const badges = [...(d.promo ? [d.promo] : []), ...(d.cond ? [d.cond] : [])]
+  const badges = [...(d.promo ? [d.promo] : []), ...(d.cond ? [d.cond] : []), ...(d.ends ? [`Ends ${d.ends}`] : [])]
     .map((b) => `<span class="cond-badge">${escape(b)}</span>`).join(' ');
   return badges ? `<p class="cond-line">${badges}</p>` : '';
 }
