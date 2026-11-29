@@ -57,6 +57,19 @@ export function checkedLabel(iso) {
   }) + ' UTC';
 }
 
+// V12: compact 24h stamp for card/row footers only — the SAME instant
+// checkedLabel shows, just reformatted ("Nov 28 05:34" instead of
+// "Nov 28, 5:34 AM UTC"), so the footer fits on one clean line in the
+// ~300px card column. The " UTC" label is dropped here only — the full
+// "Checked … UTC" stamp still lives in the inspector, audit and compare
+// views. The inspector keeps checkedLabel (detail.js) — shot 3 unchanged.
+const SHORT_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export function checkedLabelShort(iso) {
+  const d = new Date(iso);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${SHORT_MON[d.getUTCMonth()]} ${d.getUTCDate()} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
+}
+
 // Deal Score 0-100: verdict base, then how deep the cut is, then dollars saved.
 // Traps are capped low on purpose: an Inflated List can never score above 35,
 // a Routine Sale never above 55, however big its crossed-out "was" looks.
@@ -101,9 +114,15 @@ export function sparkline(h) {
 // Inline multi-store pill row: every checked store's price on the card, in
 // price order, star on the cheapest. The (+$X) is the saving against the
 // next-cheapest store when this card IS the cheapest, or what you overpay
-// here when it is not. With 3+ stores only the cheapest two prices show
-// plus "+N more", so the row stays one line and the 6-card fold survives;
-// the inspector's cross-store table lists every store.
+// here when it is not — shown on 2-store cards. With 3+ stores only the
+// cheapest two prices show plus a short "(+N)" count and NO gap, so the
+// pill fits on one line even at 390px (long store names like
+// GreenManGaming + the gap + the count overflowed the pill on mobile);
+// the gap still lives in the inspector's cross-store table and the
+// Compare view. The inspector's cross-store table lists every store.
+// V12: the old "· +N more" suffix overflowed the pill's right edge
+// (Eufy C28 clipped "+1 more") — "(+N)" is shorter, and .xs-chip now
+// ellipsizes instead of clipping.
 export function crossStorePills(d) {
   if (!d.xs || !d.xs.length) return '';
   const all = [[d.store, d.sale], ...d.xs].sort((a, b) => a[1] - b[1]);
@@ -115,11 +134,11 @@ export function crossStorePills(d) {
     : Number((mine[1] - cheapest[1]).toFixed(2));
   const shown = isBest ? all.slice(0, 2) : [cheapest, mine];
   const parts = shown.map(([s, p]) => `${escape(s)} ${usd(p)}`).join(' · ');
-  const more = all.length > 2 ? ` · +${all.length - 2} more` : '';
-  const gapText = gap === 0 ? '(tied)' : `(+${usd(gap)})`;
+  const more = all.length > 2 ? ` (+${all.length - 2})` : '';
+  const gapText = all.length > 2 ? '' : (gap === 0 ? ' (tied)' : ` (+${usd(gap)})`);
   const mark = isBest ? '★' : '⚠';
   const cls = isBest ? 'xs-best' : 'xs-warn';
-  return `<span class="xs-chip ${cls}">${mark} ${parts} ${gapText}${more}</span>`;
+  return `<span class="xs-chip ${cls}">${mark} ${parts}${gapText}${more}</span>`;
 }
 
 // True discount vs the 90-day street median, computed from the deal's own
@@ -217,12 +236,12 @@ export function cardHtml(d, saved) {
   <div class="card-top">${verdictPill(d.v)}${skipTag(d)}${condBadgesInline(d)}${scoreBadge(d)}<span class="store-badge">${escape(d.store)}</span></div>
   <h3><a href="${escape(d.url)}" rel="noopener">${escape(d.name)}</a></h3>
   <p class="spec">${escape(d.spec)}</p>
-  <div class="price-row"><span class="sale">${usd(d.sale)}</span><s class="usual">${usdWas(d.usual, d.sale)}</s><span class="pct-pill">−${pctOff(d)}%</span><span class="save-amt">Save ${usd(Math.max(save, 0))}</span></div>
+  <div class="price-row${d.sale >= 1000 ? ' price-big' : ''}"><span class="sale">${usd(d.sale)}</span><s class="usual">${usdWas(d.usual, d.sale)}</s><span class="pct-pill">−${pctOff(d)}%</span><span class="save-amt">Save ${usd(Math.max(save, 0))}</span></div>
   <div class="ev-row"><p class="evidence">${escape(d.ev)}</p>${spark}</div>
   ${historyLine(d)}
   ${trueCutLine(d)}
   ${xs ? `<p class="xs-line">${xs}</p>` : ''}
-  <div class="card-foot"><span class="checked">Checked ${checkedLabel(d.at)} · <a href="${escape(d.srcUrl)}" rel="noopener">${escape(d.src)}</a>${noCodeTag(d)}</span></div>
+  <div class="card-foot"><span class="checked">${checkedLabelShort(d.at)} · <a href="${escape(d.srcUrl)}" rel="noopener">${escape(d.src)}</a>${noCodeTag(d)}</span></div>
   <div class="card-actions"><a class="store-link" href="${escape(d.url)}" rel="noopener">View at Store →</a><button class="mini-btn save-btn" type="button" data-save="${escape(d.id)}" aria-pressed="${saved ? 'true' : 'false'}">${saved ? '★ Saved' : '☆ Save'}</button><button class="mini-btn inspect-btn" type="button" data-inspect="${escape(d.id)}">Inspect</button></div>
 </article>`;
 }
@@ -237,7 +256,7 @@ export function rowHtml(d, saved) {
   ${historyLine(d)}
   ${trueCutLine(d)}
   <p class="math-proof">(${usdWas(d.usual, d.sale)} − ${usd(d.sale)}) ÷ ${usdWas(d.usual, d.sale)} = ${pctOff(d)}% off · Save ${usd(Math.max(save, 0))}</p>
-  <div class="row-foot"><span class="checked">Checked ${checkedLabel(d.at)} · <a href="${escape(d.srcUrl)}" rel="noopener">${escape(d.src)}</a>${noCodeTag(d)}</span></div></div>
+  <div class="row-foot"><span class="checked">${checkedLabelShort(d.at)} · <a href="${escape(d.srcUrl)}" rel="noopener">${escape(d.src)}</a>${noCodeTag(d)}</span></div></div>
   <div class="row-price"><span class="sale">${usd(d.sale)}</span><s class="usual">${usdWas(d.usual, d.sale)}</s><span class="pct-pill">−${pctOff(d)}%</span><span class="save-amt">Save ${usd(Math.max(save, 0))}</span>${crossStorePills(d)}</div>
   <div class="row-actions"><a class="store-link" href="${escape(d.url)}" rel="noopener">View at Store →</a><button class="mini-btn save-btn" type="button" data-save="${escape(d.id)}" aria-pressed="${saved ? 'true' : 'false'}">${saved ? '★ Saved' : '☆ Save'}</button><button class="mini-btn inspect-btn" type="button" data-inspect="${escape(d.id)}">Inspect</button></div>
 </article>`;

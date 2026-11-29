@@ -142,7 +142,14 @@ main{max-width:1280px;margin:0 auto;padding:0 16px 24px}
 .card h3 a,.row h3 a{color:var(--ink)}
 .card h3 a:hover,.row h3 a:hover{color:#1D4ED8}
 .spec{margin:0;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.price-row{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+/* V12: the whole price row stays on ONE line — the LG 65-inch C6 wrapped
+   "Save $1,330" onto a second line when $1,369.99 + $2,699.99 + −49% ran
+   wide. nowrap + tabular numerals + a slightly tighter sale price and
+   Save on 4-digit sales (price-big, applied in views.js) keep every
+   card's price rhythm identical. */
+.price-row{display:flex;align-items:baseline;gap:5px;flex-wrap:nowrap;font-variant-numeric:tabular-nums}
+.price-big .sale{font-size:16px}
+.price-big .save-amt{font-size:11.5px}
 .sale{font-size:18px;font-weight:800;letter-spacing:-.02em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;background:rgba(254,240,138,0.55);padding:0 3px;border-radius:3px}
 .usual{font-size:12.5px;color:#57534E;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
 .pct-pill{background:#FEF3C7;color:#92400E;font-size:11.5px;font-weight:800;padding:1px 6px;border-radius:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
@@ -157,14 +164,22 @@ main{max-width:1280px;margin:0 auto;padding:0 16px 24px}
 .spark-down path,.spark-down circle{stroke:var(--low);fill:var(--low)}
 .spark-up path,.spark-up circle{stroke:var(--inflated);fill:var(--inflated)}
 .xs-line{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.xs-chip{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:12px}
+/* V12: the chip itself wraps instead of clipping at the card edge —
+   the Eufy C28 pill used to cut "+1 more" off at the right edge, and
+   long store names (GreenManGaming, Epic Games Store) overflow the
+   ~300px card column on desktop too. Wrapping keeps every character
+   visible; short pills (all top cards) still sit on one line. */
+.xs-chip{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:12px;white-space:normal;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .true-cut-line{margin:0;font-size:11.5px;font-weight:700;color:var(--inflated)}
 .xs-best{background:#ECFDF5;color:var(--low)}
 .xs-warn{background:#FEF2F2;color:var(--inflated)}
 .promo{margin:0;font-size:11.5px;font-weight:600;color:var(--accent)}
 .card-foot{margin-top:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .row-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.checked{font-size:11.5px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+/* V12: the Checked line is one clean row — the compact 24h stamp from
+   checkedLabelShort plus nowrap/ellipsis keeps "Checked … · Source ·
+   No code needed" on a single line on every card. */
+.checked{font-size:11.5px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-width:0}
 /* V10: "No code needed" is plain inline text at the end of the Checked
    line now (see noCodeTag in views.js) — the boxed pill row is gone, so
    there is no .nocode-tag rule anymore. The phrase keeps together on one
@@ -295,7 +310,7 @@ main{max-width:1280px;margin:0 auto;padding:0 16px 24px}
   .grid{grid-template-columns:1fr}
   .card{gap:6px;padding:9px 12px 10px}
   .card h3{line-height:1.32}
-  .price-row{gap:8px}
+  .price-row{gap:5px}
   .row{grid-template-columns:1fr;gap:8px}
   .row-price{flex-direction:row;flex-wrap:wrap;align-items:baseline}
   .row-actions{flex-direction:row}

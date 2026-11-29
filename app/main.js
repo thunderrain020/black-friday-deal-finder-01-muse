@@ -166,6 +166,12 @@ function renderSpotlight() {
   for (const d of deals) {
     if (d.feed) continue;
     if (!d.xs || !d.xs.length) continue;
+    // V12: the Showdown is titled "CHEAPEST CHECKED STORE", so it may only
+    // showcase genuine bargains — an Inflated List row (Yale, $55 gap)
+    // reads as a contradiction at first glance. Traps stay in the catalog
+    // and on their own cards with their honest badge; they just never lead
+    // the homepage Showdown.
+    if (d.v === 'Inflated List') continue;
     const all = [[d.store, d.sale], ...d.xs].sort((a, b) => a[1] - b[1]);
     if (all[0][0] !== d.store) continue;
     const gap = Number((all[1][1] - all[0][1]).toFixed(2));
@@ -184,6 +190,10 @@ function renderSpotlight() {
   // checked were weaker — Sony WH-1000XM5 has only one rival store, Eufy
   // C28's gap is $1.01, Bose QC is tied at $0 — so Dyson V12 ($50 gap,
   // one rival) gives way to it. Yale and Garmin keep the two biggest gaps.
+  // V12: Inflated List deals no longer rank here, so Yale ($55 gap,
+  // INFLATED LIST) drops out and the rows become Garmin ($50.02, Strong
+  // Price), Dyson V12 ($50, Strong Price) and ASUS ($9.01, New Low) — all
+  // genuine bargains, Garmin and ASUS unchanged.
   const top2 = ranked.slice(0, 2);
   const multi = ranked.find((r) => r.all.length >= 3 && !top2.includes(r));
   const rows = [...top2, ...(multi ? [multi] : ranked.slice(2, 3))]
